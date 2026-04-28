@@ -177,7 +177,7 @@ export default function EditClientScreen({ navigation, route }: any) {
   if (initialLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#4f46e5" />
+        <ActivityIndicator size="large" color="#1E3A5F" />
         <Text style={styles.loadingText}>Chargement...</Text>
       </View>
     );
@@ -190,10 +190,11 @@ export default function EditClientScreen({ navigation, route }: any) {
     >
       <StatusBar barStyle="light-content" />
       
+      {/* Header avec dégradé principal */}
       <LinearGradient
-        colors={['#4f46e5', '#7c3aed', '#4338ca']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={['#1E3A5F', '#3B82F6']}
+        start={{ x: 0, y: 1 }}
+        end={{ x: 1, y: 0 }}
         style={styles.header}
       >
         <View style={styles.headerContent}>
@@ -206,16 +207,24 @@ export default function EditClientScreen({ navigation, route }: any) {
           
           <Text style={styles.headerTitle}>Modifier le client</Text>
           
+          {/* Bouton Enregistrer avec dégradé succès */}
           <TouchableOpacity 
             style={[styles.saveButton, (!isFormValid || loading) && styles.saveButtonDisabled]}
             onPress={handleSave}
             disabled={!isFormValid || loading}
           >
-            {loading ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text style={styles.saveButtonText}>Enregistrer</Text>
-            )}
+            <LinearGradient
+              colors={(!isFormValid || loading) ? ['#94A3B8', '#64748B'] : ['#10B981', '#34D399']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.saveButtonGradient}
+            >
+              {loading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={styles.saveButtonText}>Enregistrer</Text>
+              )}
+            </LinearGradient>
           </TouchableOpacity>
         </View>
       </LinearGradient>
@@ -242,7 +251,7 @@ export default function EditClientScreen({ navigation, route }: any) {
                 <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
               ) : (
                 <LinearGradient
-                  colors={['#4f46e5', '#7c3aed']}
+                  colors={['#1E3A5F', '#3B82F6']}
                   style={styles.avatarFallback}
                 >
                   <Text style={styles.avatarText}>
@@ -267,10 +276,10 @@ export default function EditClientScreen({ navigation, route }: any) {
                 styles.inputWrapper,
                 fullname && (fullnameValid ? styles.inputValid : styles.inputInvalid)
               ]}>
-                <Ionicons name="person-outline" size={20} color="#64748b" style={styles.inputIcon} />
+                <Ionicons name="person-outline" size={20} color="#6B7280" style={styles.inputIcon} />
                 <TextInput
                   placeholder="Celius Rolph"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor="#94A3B8"
                   style={styles.input}
                   value={fullname}
                   onChangeText={handleFullnameChange}
@@ -280,7 +289,7 @@ export default function EditClientScreen({ navigation, route }: any) {
                   <Ionicons 
                     name={fullnameValid ? "checkmark-circle" : "alert-circle"} 
                     size={20} 
-                    color={fullnameValid ? '#10b981' : '#ef4444'} 
+                    color={fullnameValid ? '#10B981' : '#EF4444'} 
                   />
                 )}
               </View>
@@ -294,10 +303,10 @@ export default function EditClientScreen({ navigation, route }: any) {
                 styles.inputWrapper,
                 email && (emailValid ? styles.inputValid : styles.inputInvalid)
               ]}>
-                <Ionicons name="mail-outline" size={20} color="#64748b" style={styles.inputIcon} />
+                <Ionicons name="mail-outline" size={20} color="#6B7280" style={styles.inputIcon} />
                 <TextInput
                   placeholder="celiusrolph@gmail.com"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor="#94A3B8"
                   style={styles.input}
                   value={email}
                   onChangeText={handleEmailChange}
@@ -308,7 +317,7 @@ export default function EditClientScreen({ navigation, route }: any) {
                   <Ionicons 
                     name={emailValid ? "checkmark-circle" : "alert-circle"} 
                     size={20} 
-                    color={emailValid ? '#10b981' : '#ef4444'} 
+                    color={emailValid ? '#10B981' : '#EF4444'} 
                   />
                 )}
               </View>
@@ -322,10 +331,10 @@ export default function EditClientScreen({ navigation, route }: any) {
                 styles.inputWrapper,
                 phone && (phoneValid ? styles.inputValid : styles.inputInvalid)
               ]}>
-                <Ionicons name="call-outline" size={20} color="#64748b" style={styles.inputIcon} />
+                <Ionicons name="call-outline" size={20} color="#6B7280" style={styles.inputIcon} />
                 <TextInput
                   placeholder="+3"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor="#94A3B8"
                   style={styles.input}
                   value={phone}
                   onChangeText={handlePhoneChange}
@@ -335,7 +344,7 @@ export default function EditClientScreen({ navigation, route }: any) {
                   <Ionicons 
                     name={phoneValid ? "checkmark-circle" : "alert-circle"} 
                     size={20} 
-                    color={phoneValid ? '#10b981' : '#ef4444'} 
+                    color={phoneValid ? '#10B981' : '#EF4444'} 
                   />
                 )}
               </View>
@@ -344,10 +353,10 @@ export default function EditClientScreen({ navigation, route }: any) {
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Adresse</Text>
               <View style={styles.inputWrapper}>
-                <Ionicons name="location-outline" size={20} color="#64748b" style={styles.inputIcon} />
+                <Ionicons name="location-outline" size={20} color="#6B7280" style={styles.inputIcon} />
                 <TextInput
                   placeholder="123 rue petion, Saint_Marc, Haiti"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor="#94A3B8"
                   style={[styles.input, styles.textArea]}
                   value={address}
                   onChangeText={setAddress}
@@ -370,7 +379,7 @@ export default function EditClientScreen({ navigation, route }: any) {
               ]
             )}
           >
-            <Ionicons name="trash-outline" size={18} color="#ef4444" />
+            <Ionicons name="trash-outline" size={18} color="#EF4444" />
             <Text style={styles.deleteButtonText}>Supprimer le client</Text>
           </TouchableOpacity>
         </Animated.View>
@@ -401,17 +410,17 @@ export default function EditClientScreen({ navigation, route }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#F3F4F6',
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#F3F4F6',
   },
   loadingText: {
     marginTop: 12,
-    color: '#64748b',
+    color: '#6B7280',
     fontSize: 14,
   },
   header: {
@@ -420,6 +429,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
+    shadowColor: '#1E3A5F',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
   },
   headerContent: {
     flexDirection: 'row',
@@ -437,19 +451,28 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#fff',
+    color: '#FFFFFF',
   },
   saveButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: '#10b981',
+    overflow: 'hidden',
+    shadowColor: '#10B981',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   saveButtonDisabled: {
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    shadowOpacity: 0.1,
+  },
+  saveButtonGradient: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   saveButtonText: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 15,
   },
@@ -470,7 +493,7 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 50,
     borderWidth: 3,
-    borderColor: '#fff',
+    borderColor: '#FFFFFF',
   },
   avatarFallback: {
     width: 100,
@@ -482,29 +505,29 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 38,
     fontWeight: '700',
-    color: '#fff',
+    color: '#FFFFFF',
   },
   cameraIcon: {
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: '#4f46e5',
+    backgroundColor: '#F59E0B',
     width: 36,
     height: 36,
     borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#fff',
+    borderColor: '#FFFFFF',
   },
   avatarHint: {
     marginTop: 8,
-    color: '#94a3b8',
+    color: '#9CA3AF',
     fontSize: 13,
   },
   formCard: {
-    backgroundColor: '#fff',
-    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     padding: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
@@ -518,30 +541,30 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#475569',
+    color: '#374151',
     marginBottom: 8,
     marginLeft: 4,
   },
   required: {
-    color: '#ef4444',
+    color: '#EF4444',
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f8fafc',
-    borderRadius: 16,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#e2e8f0',
+    borderColor: '#E5E7EB',
     paddingHorizontal: 16,
     minHeight: 54,
   },
   inputValid: {
-    borderColor: '#10b981',
-    backgroundColor: '#f0fdf4',
+    borderColor: '#10B981',
+    backgroundColor: '#F0FDF4',
   },
   inputInvalid: {
-    borderColor: '#ef4444',
-    backgroundColor: '#fef2f2',
+    borderColor: '#EF4444',
+    backgroundColor: '#FEF2F2',
   },
   inputIcon: {
     marginRight: 12,
@@ -549,7 +572,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#1e293b',
+    color: '#374151',
     paddingVertical: 14,
   },
   textArea: {
@@ -565,7 +588,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   deleteButtonText: {
-    color: '#ef4444',
+    color: '#EF4444',
     fontSize: 15,
     fontWeight: '600',
   },

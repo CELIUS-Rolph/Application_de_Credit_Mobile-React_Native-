@@ -1,6 +1,6 @@
 // import { supabase } from "./supabase";
 
-// // 🔎 Liste des utilisateurs
+// // 🔎 LISTE
 // export const getUsers = async () => {
 //   const { data, error } = await supabase
 //     .from("users")
@@ -11,14 +11,13 @@
 //   return data;
 // };
 
-// // ➕ Créer un utilisateur (Admin ou Client)
+// // ➕ CREATE
 // export const createUser = async (
 //   username: string,
 //   email: string,
 //   password: string,
 //   role: "ADMIN" | "CLIENT"
 // ) => {
-//   // 1. créer compte auth
 //   const { data, error } = await supabase.auth.signUp({
 //     email,
 //     password,
@@ -28,13 +27,17 @@
 
 //   const user = data.user;
 
-//   // 2. insérer dans table users
+//   if (!user?.id) {
+//     throw new Error("Utilisateur non créé");
+//   }
+
 //   const { error: insertError } = await supabase.from("users").insert([
 //     {
-//       id: user?.id,
+//       id: user.id,
 //       username,
 //       email,
 //       role,
+//       is_active: true,
 //     },
 //   ]);
 
@@ -43,8 +46,11 @@
 //   return user;
 // };
 
-// // 🔄 Activer / désactiver utilisateur
-// export const toggleUserStatus = async (userId: string, isActive: boolean) => {
+// // 🔄 ACTIVER / DÉSACTIVER
+// export const toggleUserStatus = async (
+//   userId: string,
+//   isActive: boolean
+// ) => {
 //   const { error } = await supabase
 //     .from("users")
 //     .update({ is_active: isActive })
@@ -52,6 +58,10 @@
 
 //   if (error) throw error;
 // };
+
+
+
+
 
 
 
@@ -70,13 +80,17 @@ export const getUsers = async () => {
   return data;
 };
 
-// ➕ CREATE
+// ➕ CREATE (préserve la session de l'utilisateur connecté)
 export const createUser = async (
   username: string,
   email: string,
   password: string,
   role: "ADMIN" | "CLIENT"
 ) => {
+  // 1. Sauvegarder la session actuelle (SUPER ADMIN ou ADMIN)
+  const { data: { session: currentSession } } = await supabase.auth.getSession();
+
+  // 2. Créer le nouvel utilisateur via signUp (cette action écrase la session)
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -90,6 +104,12 @@ export const createUser = async (
     throw new Error("Utilisateur non créé");
   }
 
+  // 3. Restaurer immédiatement la session précédente
+  if (currentSession) {
+    await supabase.auth.setSession(currentSession);
+  }
+
+  // 4. Insérer l'utilisateur dans la table users
   const { error: insertError } = await supabase.from("users").insert([
     {
       id: user.id,

@@ -90,51 +90,46 @@ export default function ProfileScreen({ navigation }: any) {
   };
 
   const uploadAvatar = async (uri: string) => {
-  try {
-    setUploading(true);
+    try {
+      setUploading(true);
 
-    // Récupération du fichier et le convertir en ArrayBuffer
-    const response = await fetch(uri);
-    const arrayBuffer = await response.arrayBuffer();
+      const response = await fetch(uri);
+      const arrayBuffer = await response.arrayBuffer();
 
-    // Préparation du nom et de l'extension
-    const ext = uri.split('.').pop() || 'jpg';
-    const fileName = `${user.id}-${Date.now()}.${ext}`;
-    const filePath = `avatars/${fileName}`;
+      const ext = uri.split('.').pop() || 'jpg';
+      const fileName = `${user.id}-${Date.now()}.${ext}`;
+      const filePath = `avatars/${fileName}`;
 
-    // Importation vers Supabase Storage
-    const { error: uploadError } = await supabase.storage
-      .from("avatars")
-      .upload(filePath, arrayBuffer, {
-        contentType: `image/${ext}`,
-        upsert: true,
-      });
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, arrayBuffer, {
+          contentType: `image/${ext}`,
+          upsert: true,
+        });
 
-    if (uploadError) throw uploadError;
+      if (uploadError) throw uploadError;
 
-    //Récupérer l'URL publique
-    const { data: publicUrlData } = supabase.storage
-      .from("avatars")
-      .getPublicUrl(filePath);
+      const { data: publicUrlData } = supabase.storage
+        .from("avatars")
+        .getPublicUrl(filePath);
 
-    const publicUrl = publicUrlData.publicUrl;
+      const publicUrl = publicUrlData.publicUrl;
 
-    //Mise  à jour la table users
-    const { error: updateError } = await supabase
-      .from("users")
-      .update({ avatar_url: publicUrl })
-      .eq("id", user.id);
+      const { error: updateError } = await supabase
+        .from("users")
+        .update({ avatar_url: publicUrl })
+        .eq("id", user.id);
 
-    if (updateError) throw updateError;
+      if (updateError) throw updateError;
 
-    setAvatarUrl(publicUrl);
-    Alert.alert("Succès", "Photo de profil mise à jour");
-  } catch (error: any) {
-    Alert.alert("Erreur", error.message);
-  } finally {
-    setUploading(false);
-  }
-};
+      setAvatarUrl(publicUrl);
+      Alert.alert("Succès", "Photo de profil mise à jour");
+    } catch (error: any) {
+      Alert.alert("Erreur", error.message);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleSave = async () => {
     if (!username.trim()) {
@@ -148,7 +143,6 @@ export default function ProfileScreen({ navigation }: any) {
     try {
       setSaving(true);
 
-      // Mise à jour du nom d'utilisateur et email dans la table users
       const { error: updateUserError } = await supabase
         .from("users")
         .update({ username, email })
@@ -156,17 +150,14 @@ export default function ProfileScreen({ navigation }: any) {
 
       if (updateUserError) throw updateUserError;
 
-      // Mise à jour de l'email dans Auth (si modifié)
       if (email !== user.email) {
         const { error: updateAuthError } = await supabase.auth.updateUser({ email });
         if (updateAuthError) throw updateAuthError;
       }
 
-      // Mise à jour du mot de passe si fourni
       if (newPassword) {
         const { error: updatePasswordError } = await supabase.auth.updateUser({ password: newPassword });
         if (updatePasswordError) throw updatePasswordError;
-        // Réinitialiser les champs
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
@@ -184,7 +175,7 @@ export default function ProfileScreen({ navigation }: any) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#4f46e5" />
+        <ActivityIndicator size="large" color="#1E3A5F" />
         <Text style={styles.loadingText}>Chargement du profil...</Text>
       </View>
     );
@@ -197,11 +188,11 @@ export default function ProfileScreen({ navigation }: any) {
     >
       <StatusBar barStyle="light-content" />
 
-      {/* Header */}
+      {/* Header avec dégradé principal */}
       <LinearGradient
-        colors={['#4f46e5', '#7c3aed', '#4338ca']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={['#1E3A5F', '#3B82F6']}
+        start={{ x: 0, y: 1 }}
+        end={{ x: 1, y: 0 }}
         style={styles.header}
       >
         <View style={styles.headerContent}>
@@ -226,7 +217,7 @@ export default function ProfileScreen({ navigation }: any) {
               {avatarUrl ? (
                 <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
               ) : (
-                <LinearGradient colors={['#4f46e5', '#7c3aed']} style={styles.avatarFallback}>
+                <LinearGradient colors={['#F59E0B', '#F97316']} style={styles.avatarFallback}>
                   <Text style={styles.avatarText}>
                     {username?.charAt(0).toUpperCase() || 'A'}
                   </Text>
@@ -288,10 +279,10 @@ export default function ProfileScreen({ navigation }: any) {
             />
           </View>
 
-          {/* Bouton Enregistrer */}
+          {/* Bouton Enregistrer avec dégradé accent (orange) */}
           <TouchableOpacity style={styles.saveButton} onPress={handleSave} disabled={saving}>
             <LinearGradient
-              colors={saving ? ['#94a3b8', '#64748b'] : ['#4f46e5', '#7c3aed']}
+              colors={saving ? ['#94A3B8', '#64748B'] : ['#F59E0B', '#F97316']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.saveButtonGradient}
@@ -312,18 +303,18 @@ export default function ProfileScreen({ navigation }: any) {
   );
 }
 
-// Composant InputGroup
+// Composant InputGroup (inchangé)
 const InputGroup = ({ icon, label, value, onChangeText, placeholder, keyboardType, secureTextEntry }: any) => (
   <View style={styles.inputGroup}>
     <Text style={styles.inputLabel}>{label}</Text>
     <View style={styles.inputWrapper}>
-      <Ionicons name={icon} size={20} color="#64748b" style={styles.inputIcon} />
+      <Ionicons name={icon} size={20} color="#64748B" style={styles.inputIcon} />
       <TextInput
         style={styles.input}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor="#94A3B8"
         keyboardType={keyboardType}
         secureTextEntry={secureTextEntry}
         autoCapitalize="none"
@@ -333,15 +324,20 @@ const InputGroup = ({ icon, label, value, onChangeText, placeholder, keyboardTyp
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8fafc' },
-  loadingText: { marginTop: 12, color: '#64748b', fontSize: 14 },
+  container: { flex: 1, backgroundColor: '#F3F4F6' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F3F4F6' },
+  loadingText: { marginTop: 12, color: '#6B7280', fontSize: 14 },
   header: {
     paddingTop: 60,
     paddingBottom: 20,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
+    shadowColor: '#1E3A5F',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    elevation: 10,
   },
   headerContent: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   backButton: {
@@ -352,11 +348,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: '#fff' },
+  headerTitle: { fontSize: 20, fontWeight: '700', color: '#FFFFFF' },
   content: { flex: 1, marginTop: -10 },
   contentInner: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40 },
   avatarContainer: { alignItems: 'center', marginBottom: 30 },
-  avatarImage: { width: 110, height: 110, borderRadius: 55, borderWidth: 3, borderColor: '#fff' },
+  avatarImage: { width: 110, height: 110, borderRadius: 55, borderWidth: 3, borderColor: '#FFFFFF' },
   avatarFallback: {
     width: 110,
     height: 110,
@@ -364,9 +360,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#fff',
+    borderColor: '#FFFFFF',
   },
-  avatarText: { fontSize: 44, fontWeight: '700', color: '#fff' },
+  avatarText: { fontSize: 44, fontWeight: '700', color: '#FFFFFF' },
   uploadingOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.4)',
@@ -378,34 +374,44 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: '#4f46e5',
+    backgroundColor: '#F59E0B', // orange
     width: 36,
     height: 36,
     borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#fff',
+    borderColor: '#FFFFFF',
   },
-  avatarHint: { marginTop: 10, color: '#94a3b8', fontSize: 13 },
-  formCard: { backgroundColor: '#fff', borderRadius: 24, padding: 20, marginBottom: 24 },
-  formTitle: { fontSize: 16, fontWeight: '700', color: '#1e293b', marginBottom: 16 },
+  avatarHint: { marginTop: 10, color: '#9CA3AF', fontSize: 13 },
+  formCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
+  },
+  formTitle: { fontSize: 16, fontWeight: '700', color: '#374151', marginBottom: 16 },
   inputGroup: { marginBottom: 20 },
-  inputLabel: { fontSize: 14, fontWeight: '600', color: '#475569', marginBottom: 8, marginLeft: 4 },
+  inputLabel: { fontSize: 14, fontWeight: '600', color: '#4B5563', marginBottom: 8, marginLeft: 4 },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f8fafc',
-    borderRadius: 16,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#e2e8f0',
+    borderColor: '#E5E7EB',
     paddingHorizontal: 16,
     height: 52,
   },
   inputIcon: { marginRight: 12 },
-  input: { flex: 1, fontSize: 16, color: '#1e293b', height: '100%' },
-  separator: { height: 1, backgroundColor: '#f1f5f9', marginVertical: 24 },
+  input: { flex: 1, fontSize: 16, color: '#374151', height: '100%' },
+  separator: { height: 1, backgroundColor: '#E5E7EB', marginVertical: 24 },
   saveButton: { borderRadius: 16, overflow: 'hidden', marginTop: 8 },
   saveButtonGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, gap: 8 },
-  saveButtonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  saveButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
 });

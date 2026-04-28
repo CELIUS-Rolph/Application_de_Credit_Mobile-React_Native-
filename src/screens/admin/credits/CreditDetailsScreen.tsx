@@ -10,6 +10,7 @@ import {
   Animated,
   StatusBar,
   Dimensions,
+  Image, // ← Import pour la photo
 } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from "@expo/vector-icons";
@@ -28,7 +29,6 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
   const [generatingPDF, setGeneratingPDF] = useState(false);
   const [createdByName, setCreatedByName] = useState<string>("Chargement...");
   
-  // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const headerAnim = useRef(new Animated.Value(0)).current;
@@ -43,22 +43,9 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
     loadCreatorName();
     
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 400,
-        useNativeDriver: true,
-      }),
-      Animated.spring(headerAnim, {
-        toValue: 1,
-        friction: 8,
-        tension: 40,
-        useNativeDriver: true,
-      }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 400, useNativeDriver: true }),
+      Animated.spring(headerAnim, { toValue: 1, friction: 8, tension: 40, useNativeDriver: true }),
     ]).start();
   }, []);
 
@@ -92,8 +79,6 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
         .single();
 
       if (error) throw error;
-      
-      // Priorité : username > email > "Administrateur"
       setCreatedByName(data?.username || data?.email || "Administrateur");
     } catch (error) {
       console.log("Erreur récupération créateur:", error);
@@ -105,11 +90,8 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
     if (!date) return 'Date inconnue';
     const d = new Date(date);
     return d.toLocaleDateString('fr-FR', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+      day: 'numeric', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
     });
   };
 
@@ -119,7 +101,7 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
   };
 
   const formatCurrency = (amount: number) => {
-    return `${amount.toLocaleString()} Gdes`;
+    return `${amount.toLocaleString()} Gdess`;
   };
 
   const generatePaymentPDF = async () => {
@@ -135,21 +117,21 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
         <html>
         <head>
           <style>
-            body { font-family: Arial, sans-serif; padding: 30px; background: #f8fafc; }
-            .header { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+            body { font-family: Arial, sans-serif; padding: 30px; background: #F3F4F6; }
+            .header { background: linear-gradient(135deg, #1E3A5F, #3B82F6); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
             .header h1 { margin: 0; font-size: 24px; }
             .header p { margin: 5px 0 0; opacity: 0.9; }
             .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
             .summary { display: flex; justify-content: space-between; margin-bottom: 20px; }
             .summary-item { text-align: center; flex: 1; }
             .summary-value { font-size: 24px; font-weight: bold; margin: 5px 0; }
-            .summary-label { color: #64748b; font-size: 14px; }
-            .payment-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e2e8f0; }
-            .payment-amount { font-weight: bold; color: #10b981; }
-            .payment-date { color: #64748b; font-size: 14px; }
-            .progress-bar { background: #e2e8f0; height: 10px; border-radius: 10px; margin: 15px 0; }
-            .progress-fill { background: #10b981; height: 10px; border-radius: 10px; }
-            .footer { text-align: center; margin-top: 30px; color: #94a3b8; font-size: 12px; }
+            .summary-label { color: #6B7280; font-size: 14px; }
+            .payment-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #E5E7EB; }
+            .payment-amount { font-weight: bold; color: #10B981; }
+            .payment-date { color: #6B7280; font-size: 14px; }
+            .progress-bar { background: #E5E7EB; height: 10px; border-radius: 10px; margin: 15px 0; }
+            .progress-fill { background: #10B981; height: 10px; border-radius: 10px; }
+            .footer { text-align: center; margin-top: 30px; color: #9CA3AF; font-size: 12px; }
           </style>
         </head>
         <body>
@@ -159,8 +141,8 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
           </div>
           
           <div class="card">
-            <h2 style="margin-top: 0; color: #1e293b;">${credit.clients?.fullname || 'Client'}</h2>
-            <p style="color: #64748b; margin-bottom: 20px;">${credit.product || 'Produit'}</p>
+            <h2 style="margin-top: 0; color: #374151;">${credit.clients?.fullname || 'Client'}</h2>
+            <p style="color: #6B7280; margin-bottom: 20px;">${credit.product || 'Produit'}</p>
             
             <div class="summary">
               <div class="summary-item">
@@ -168,11 +150,11 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
                 <div class="summary-label">Total crédit</div>
               </div>
               <div class="summary-item">
-                <div class="summary-value" style="color: #10b981;">${formatCurrency(totalPaid)}</div>
+                <div class="summary-value" style="color: #10B981;">${formatCurrency(totalPaid)}</div>
                 <div class="summary-label">Total payé</div>
               </div>
               <div class="summary-item">
-                <div class="summary-value" style="color: ${remaining > 0 ? '#ef4444' : '#10b981'};">${formatCurrency(remaining)}</div>
+                <div class="summary-value" style="color: ${remaining > 0 ? '#EF4444' : '#10B981'};">${formatCurrency(remaining)}</div>
                 <div class="summary-label">Reste à payer</div>
               </div>
             </div>
@@ -183,14 +165,14 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
           </div>
           
           <div class="card">
-            <h3 style="margin-top: 0; color: #1e293b;">💰 Liste des paiements</h3>
+            <h3 style="margin-top: 0; color: #374151;">💰 Liste des paiements</h3>
             ${payments.map((p: any) => `
               <div class="payment-item">
                 <span class="payment-amount">+ ${formatCurrency(p.amount)}</span>
                 <span class="payment-date">${formatDate(p.created_at)}</span>
               </div>
             `).join('')}
-            ${payments.length === 0 ? '<p style="color: #94a3b8; text-align: center;">Aucun paiement enregistré</p>' : ''}
+            ${payments.length === 0 ? '<p style="color: #94A3B8; text-align: center;">Aucun paiement enregistré</p>' : ''}
           </div>
           
           <div class="footer">
@@ -218,21 +200,21 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
         <html>
         <head>
           <style>
-            body { font-family: Arial, sans-serif; padding: 30px; background: #f8fafc; }
-            .header { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 25px; border-radius: 16px; margin-bottom: 25px; text-align: center; }
+            body { font-family: Arial, sans-serif; padding: 30px; background: #F3F4F6; }
+            .header { background: linear-gradient(135deg, #1E3A5F, #3B82F6); color: white; padding: 25px; border-radius: 16px; margin-bottom: 25px; text-align: center; }
             .header h1 { margin: 0; font-size: 28px; }
             .header p { margin: 5px 0 0; opacity: 0.9; }
             .card { background: white; border-radius: 16px; padding: 25px; margin-bottom: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-            .section-title { color: #1e293b; font-size: 18px; font-weight: bold; margin-bottom: 15px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+            .section-title { color: #374151; font-size: 18px; font-weight: bold; margin-bottom: 15px; border-bottom: 2px solid #E5E7EB; padding-bottom: 10px; }
             .info-row { display: flex; margin-bottom: 12px; }
-            .info-label { width: 150px; color: #64748b; font-weight: 500; }
-            .info-value { color: #1e293b; font-weight: 600; flex: 1; }
-            .total-box { background: #f0fdf4; border: 2px solid #10b981; border-radius: 12px; padding: 20px; text-align: center; margin-top: 20px; }
-            .total-amount { font-size: 36px; font-weight: bold; color: #10b981; }
-            .total-label { color: #64748b; font-size: 14px; margin-top: 5px; }
+            .info-label { width: 150px; color: #6B7280; font-weight: 500; }
+            .info-value { color: #374151; font-weight: 600; flex: 1; }
+            .total-box { background: #ECFDF5; border: 2px solid #10B981; border-radius: 12px; padding: 20px; text-align: center; margin-top: 20px; }
+            .total-amount { font-size: 36px; font-weight: bold; color: #10B981; }
+            .total-label { color: #6B7280; font-size: 14px; margin-top: 5px; }
             .signature { margin-top: 50px; }
-            .signature-line { border-bottom: 2px solid #cbd5e1; width: 300px; margin: 40px 0 10px; }
-            .footer { text-align: center; margin-top: 40px; color: #94a3b8; font-size: 12px; }
+            .signature-line { border-bottom: 2px solid #CBD5E1; width: 300px; margin: 40px 0 10px; }
+            .footer { text-align: center; margin-top: 40px; color: #9CA3AF; font-size: 12px; }
           </style>
         </head>
         <body>
@@ -282,17 +264,17 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
             <div class="section-title">📊 État du remboursement</div>
             <div class="info-row">
               <span class="info-label">Total payé</span>
-              <span class="info-value" style="color: #10b981;">${formatCurrency(totalPaid)}</span>
+              <span class="info-value" style="color: #10B981;">${formatCurrency(totalPaid)}</span>
             </div>
             <div class="info-row">
               <span class="info-label">Reste à payer</span>
-              <span class="info-value" style="color: ${remaining > 0 ? '#ef4444' : '#10b981'};">${formatCurrency(remaining)}</span>
+              <span class="info-value" style="color: ${remaining > 0 ? '#EF4444' : '#10B981'};">${formatCurrency(remaining)}</span>
             </div>
           </div>
           
           <div class="signature">
             <div class="signature-line"></div>
-            <p style="color: #64748b;">Signature autorisée</p>
+            <p style="color: #6B7280;">Signature autorisée</p>
           </div>
           
           <div class="footer">
@@ -312,11 +294,10 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
     }
   };
 
-  // Sécurité (évite crash)
   if (!credit) {
     return (
       <View style={styles.center}>
-        <Ionicons name="alert-circle-outline" size={64} color="#ef4444" />
+        <Ionicons name="alert-circle-outline" size={64} color="#EF4444" />
         <Text style={styles.errorText}>Aucun crédit sélectionné</Text>
         <TouchableOpacity style={styles.errorButton} onPress={() => navigation.goBack()}>
           <Text style={styles.errorButtonText}>Retour</Text>
@@ -328,7 +309,7 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#4f46e5" />
+        <ActivityIndicator size="large" color="#1E3A5F" />
         <Text style={styles.loadingText}>Chargement des détails...</Text>
       </View>
     );
@@ -338,26 +319,23 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
       
-      {/* Header */}
       <Animated.View
         style={[
           styles.header,
           {
-            transform: [
-              {
-                translateY: headerAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [-100, 0],
-                }),
-              },
-            ],
+            transform: [{
+              translateY: headerAnim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [-100, 0],
+              }),
+            }],
           },
         ]}
       >
         <LinearGradient
-          colors={['#4f46e5', '#7c3aed', '#4338ca']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+          colors={['#1E3A5F', '#3B82F6']}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 1, y: 0 }}
           style={styles.headerGradient}
         >
           <View style={styles.headerContent}>
@@ -380,42 +358,40 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
         </LinearGradient>
       </Animated.View>
 
-      <ScrollView 
-        style={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <Animated.View
-          style={[
-            styles.contentInner,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }]
-            }
-          ]}
-        >
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <Animated.View style={[styles.contentInner, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+          
           {/* Statut du crédit */}
-          <View style={[styles.statusBanner, { backgroundColor: isFullyPaid ? '#d1fae5' : '#fef3c7' }]}>
+          <View style={[styles.statusBanner, { backgroundColor: isFullyPaid ? '#D1FAE5' : '#FEF3C7' }]}>
             <Ionicons 
               name={isFullyPaid ? "checkmark-circle" : "time-outline"} 
               size={24} 
-              color={isFullyPaid ? '#059669' : '#d97706'} 
+              color={isFullyPaid ? '#059669' : '#D97706'} 
             />
-            <Text style={[styles.statusBannerText, { color: isFullyPaid ? '#059669' : '#d97706' }]}>
+            <Text style={[styles.statusBannerText, { color: isFullyPaid ? '#059669' : '#D97706' }]}>
               {isFullyPaid ? 'Crédit entièrement remboursé' : 'Crédit en cours de remboursement'}
             </Text>
           </View>
 
-          {/* Carte Client & Produit */}
+          {/* Carte Client & Produit (avec photo si disponible) */}
           <View style={styles.card}>
             <View style={styles.clientSection}>
-              <LinearGradient
-                colors={['#4f46e5', '#7c3aed']}
-                style={styles.clientAvatar}
-              >
-                <Text style={styles.clientAvatarText}>
-                  {credit.clients?.fullname?.charAt(0).toUpperCase() || 'C'}
-                </Text>
-              </LinearGradient>
+              {/* Avatar : photo si existante, sinon initiale avec dégradé */}
+              {credit.clients?.avatar_url ? (
+                <Image 
+                  source={{ uri: credit.clients.avatar_url }} 
+                  style={styles.clientAvatarImage} 
+                />
+              ) : (
+                <LinearGradient
+                  colors={['#F59E0B', '#F97316']}
+                  style={styles.clientAvatar}
+                >
+                  <Text style={styles.clientAvatarText}>
+                    {credit.clients?.fullname?.charAt(0).toUpperCase() || 'C'}
+                  </Text>
+                </LinearGradient>
+              )}
               <View style={styles.clientDetails}>
                 <Text style={styles.clientName}>{credit.clients?.fullname || 'Client inconnu'}</Text>
                 <Text style={styles.productName}>{credit.product || 'Produit non spécifié'}</Text>
@@ -447,20 +423,19 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
               
               <View style={styles.financialItem}>
                 <Text style={styles.financialLabel}>Total payé</Text>
-                <Text style={[styles.financialValue, { color: '#10b981' }]}>{formatCurrency(totalPaid)}</Text>
+                <Text style={[styles.financialValue, { color: '#10B981' }]}>{formatCurrency(totalPaid)}</Text>
               </View>
               
               <View style={styles.financialDivider} />
               
               <View style={styles.financialItem}>
                 <Text style={styles.financialLabel}>Reste à payer</Text>
-                <Text style={[styles.financialValue, { color: remaining > 0 ? '#ef4444' : '#10b981' }]}>
+                <Text style={[styles.financialValue, { color: remaining > 0 ? '#EF4444' : '#10B981' }]}>
                   {formatCurrency(remaining)}
                 </Text>
               </View>
             </View>
 
-            {/* Barre de progression */}
             <View style={styles.progressSection}>
               <View style={styles.progressHeader}>
                 <Text style={styles.progressLabel}>Progression du remboursement</Text>
@@ -480,7 +455,7 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
               payments.map((p: any, index: number) => (
                 <View key={p.id} style={[styles.paymentItem, index === payments.length - 1 && styles.lastPaymentItem]}>
                   <View style={styles.paymentInfo}>
-                    <Ionicons name="cash-outline" size={20} color="#10b981" />
+                    <Ionicons name="cash-outline" size={20} color="#10B981" />
                     <Text style={styles.paymentAmount}>+ {formatCurrency(p.amount)}</Text>
                   </View>
                   <Text style={styles.paymentDate}>{formatShortDate(p.created_at)}</Text>
@@ -488,7 +463,7 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
               ))
             ) : (
               <View style={styles.emptyPayments}>
-                <Ionicons name="receipt-outline" size={48} color="#cbd5e1" />
+                <Ionicons name="receipt-outline" size={48} color="#CBD5E1" />
                 <Text style={styles.emptyPaymentsText}>Aucun paiement enregistré</Text>
               </View>
             )}
@@ -502,7 +477,7 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
               disabled={generatingPDF}
             >
               <LinearGradient
-                colors={['#4f46e5', '#7c3aed']}
+                colors={['#F59E0B', '#F97316']}
                 style={styles.actionGradient}
               >
                 {generatingPDF ? (
@@ -525,7 +500,7 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
               onPress={generatePaymentPDF}
               disabled={!hasPayments || generatingPDF}
             >
-              <Ionicons name="receipt-outline" size={20} color={hasPayments ? '#4f46e5' : '#94a3b8'} />
+              <Ionicons name="receipt-outline" size={20} color={hasPayments ? '#F59E0B' : '#9CA3AF'} />
               <Text style={[
                 styles.secondaryActionText,
                 !hasPayments && styles.secondaryActionTextDisabled
@@ -544,7 +519,7 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
               disabled={isFullyPaid}
             >
               <LinearGradient
-                colors={isFullyPaid ? ['#94a3b8', '#64748b'] : ['#10b981', '#059669']}
+                colors={isFullyPaid ? ['#94A3B8', '#64748B'] : ['#10B981', '#34D399']}
                 style={styles.actionGradient}
               >
                 <Ionicons name="cash-outline" size={20} color="#fff" />
@@ -564,7 +539,7 @@ export default function CreditDetailsScreen({ route, navigation }: any) {
 const InfoRow = ({ icon, label, value }: any) => (
   <View style={styles.infoRow}>
     <View style={styles.infoIcon}>
-      <Ionicons name={icon} size={18} color="#64748b" />
+      <Ionicons name={icon} size={18} color="#6B7280" />
     </View>
     <Text style={styles.infoLabel}>{label}</Text>
     <Text style={styles.infoValue}>{value}</Text>
@@ -574,23 +549,23 @@ const InfoRow = ({ icon, label, value }: any) => (
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#F3F4F6',
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#F3F4F6',
     padding: 20,
   },
   errorText: {
     fontSize: 18,
-    color: '#1e293b',
+    color: '#374151',
     marginTop: 16,
     marginBottom: 24,
   },
   errorButton: {
-    backgroundColor: '#4f46e5',
+    backgroundColor: '#1E3A5F',
     paddingHorizontal: 24,
     paddingVertical: 14,
     borderRadius: 12,
@@ -602,15 +577,15 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    color: '#64748b',
+    color: '#6B7280',
     fontSize: 14,
   },
   
   // Header
   header: {
-    shadowColor: '#4f46e5',
+    shadowColor: '#1E3A5F',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.15,
     shadowRadius: 12,
     elevation: 8,
   },
@@ -637,7 +612,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#fff',
+    color: '#FFFFFF',
   },
   headerAction: {
     width: 44,
@@ -676,8 +651,8 @@ const styles = StyleSheet.create({
   
   // Cards
   card: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     padding: 20,
     marginBottom: 16,
     shadowColor: '#000',
@@ -689,7 +664,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1e293b',
+    color: '#374151',
     marginBottom: 16,
   },
   
@@ -698,6 +673,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  // Avatar image (photo)
+  clientAvatarImage: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    marginRight: 16,
+  },
+  // Avatar gradient (fallback)
   clientAvatar: {
     width: 56,
     height: 56,
@@ -709,7 +692,7 @@ const styles = StyleSheet.create({
   clientAvatarText: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#fff',
+    color: '#FFFFFF',
   },
   clientDetails: {
     flex: 1,
@@ -717,12 +700,12 @@ const styles = StyleSheet.create({
   clientName: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1e293b',
+    color: '#374151',
     marginBottom: 4,
   },
   productName: {
     fontSize: 14,
-    color: '#64748b',
+    color: '#6B7280',
   },
   
   // Info Row
@@ -731,26 +714,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: '#E5E7EB',
   },
   infoIcon: {
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: '#F3F4F6',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
   infoLabel: {
     fontSize: 14,
-    color: '#64748b',
+    color: '#6B7280',
     flex: 1,
   },
   infoValue: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1e293b',
+    color: '#374151',
   },
   
   // Financial Summary
@@ -765,15 +748,16 @@ const styles = StyleSheet.create({
   },
   financialLabel: {
     fontSize: 15,
-    color: '#64748b',
+    color: '#6B7280',
   },
   financialValue: {
     fontSize: 18,
     fontWeight: '700',
+    color: '#374151',
   },
   financialDivider: {
     height: 1,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: '#E5E7EB',
   },
   
   // Progress
@@ -787,22 +771,22 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     fontSize: 13,
-    color: '#64748b',
+    color: '#6B7280',
   },
   progressPercent: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#4f46e5',
+    color: '#F59E0B',
   },
   progressBar: {
     height: 10,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: '#E5E7EB',
     borderRadius: 10,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#10b981',
+    backgroundColor: '#10B981',
     borderRadius: 10,
   },
   
@@ -813,7 +797,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: '#E5E7EB',
   },
   lastPaymentItem: {
     borderBottomWidth: 0,
@@ -826,11 +810,11 @@ const styles = StyleSheet.create({
   paymentAmount: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#10b981',
+    color: '#10B981',
   },
   paymentDate: {
     fontSize: 14,
-    color: '#94a3b8',
+    color: '#9CA3AF',
   },
   emptyPayments: {
     alignItems: 'center',
@@ -838,7 +822,7 @@ const styles = StyleSheet.create({
   },
   emptyPaymentsText: {
     marginTop: 12,
-    color: '#94a3b8',
+    color: '#9CA3AF',
     fontSize: 14,
   },
   
@@ -854,9 +838,9 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   primaryAction: {
-    shadowColor: '#4f46e5',
+    shadowColor: '#F59E0B',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.35,
     shadowRadius: 12,
     elevation: 6,
   },
@@ -868,14 +852,14 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   actionButtonText: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
   },
   secondaryAction: {
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#4f46e5',
+    borderColor: '#F59E0B',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -883,15 +867,15 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   secondaryActionText: {
-    color: '#4f46e5',
+    color: '#F59E0B',
     fontSize: 16,
     fontWeight: '600',
   },
   secondaryActionTextDisabled: {
-    color: '#94a3b8',
+    color: '#9CA3AF',
   },
   paymentAction: {
-    shadowColor: '#10b981',
+    shadowColor: '#10B981',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2,
     shadowRadius: 12,

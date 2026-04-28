@@ -50,7 +50,7 @@ export const createCredit = async (
   const totalExisting = await getTotalCredits(clientId);
 
   if (totalExisting + totalAmount > 100000) {
-    throw new Error("Limite dépassée (100000 GdesS max par client)");
+    throw new Error("Limite dépassée (100000 GdessS max par client)");
   }
 
   const { error } = await supabase.from("credits").insert([

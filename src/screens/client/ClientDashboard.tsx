@@ -1,202 +1,3 @@
-// import { useEffect, useState, useCallback } from "react";
-// import {
-//   View,
-//   Text,
-//   ActivityIndicator,
-//   TouchableOpacity,
-//   StyleSheet,
-//   ScrollView,
-//   RefreshControl,
-//   Dimensions,
-//   Image,
-// } from "react-native";
-// import { useFocusEffect } from "@react-navigation/native";
-// import { LinearGradient } from 'expo-linear-gradient';
-// import { Ionicons } from "@expo/vector-icons";
-// import { supabase } from "../../services/supabase";
-// import { logout } from "../../store/authStore";
-
-// const { width } = Dimensions.get('window');
-
-// export default function ClientDashboard({ navigation }: any) {
-//   const [profile, setProfile] = useState<any>(null);
-//   const [stats, setStats] = useState({ totalCredits: 0, totalPaid: 0, remaining: 0 });
-//   const [loading, setLoading] = useState(true);
-//   const [refreshing, setRefreshing] = useState(false);
-
-//   const loadDashboard = async () => {
-//     try {
-//       setLoading(true);
-
-//       const { data: { user } } = await supabase.auth.getUser();
-//       if (!user) return;
-
-//       const { data: clientData } = await supabase
-//         .from("clients")
-//         .select("*")
-//         .eq("user_id", user.id)
-//         .single();
-
-//       if (clientData) {
-//         setProfile(clientData);
-
-//         const { data: credits } = await supabase
-//           .from("credits")
-//           .select("id, total_amount")
-//           .eq("client_id", clientData.id);
-
-//         const totalCredits = credits?.reduce((sum, c) => sum + Number(c.total_amount), 0) || 0;
-
-//         const { data: payments } = await supabase
-//           .from("payments")
-//           .select("amount")
-//           .in("credit_id", credits?.map(c => c.id) || []);
-
-//         const totalPaid = payments?.reduce((sum, p) => sum + Number(p.amount), 0) || 0;
-
-//         setStats({ totalCredits, totalPaid, remaining: totalCredits - totalPaid });
-//       }
-//     } catch (error) {
-//       console.log("Erreur chargement dashboard client:", error);
-//     } finally {
-//       setLoading(false);
-//       setRefreshing(false);
-//     }
-//   };
-
-//   useFocusEffect(useCallback(() => { loadDashboard(); }, []));
-
-//   const onRefresh = () => {
-//     setRefreshing(true);
-//     loadDashboard();
-//   };
-
-//   const handleLogout = async () => {
-//     await supabase.auth.signOut();
-//     await logout();
-//   };
-
-//   if (loading && !refreshing) {
-//     return (
-//       <View style={styles.center}>
-//         <ActivityIndicator size="large" color="#4f46e5" />
-//         <Text style={styles.loadingText}>Chargement...</Text>
-//       </View>
-//     );
-//   }
-
-//   return (
-//     <View style={styles.root}>
-//       <LinearGradient
-//         colors={['#4f46e5', '#7c3aed', '#4338ca']}
-//         start={{ x: 0, y: 0 }}
-//         end={{ x: 1, y: 1 }}
-//         style={styles.header}
-//       >
-//         <View style={styles.headerTop}>
-//           <View style={{ flex: 1 }}>
-//             <Text style={styles.greeting}>Bonjour,</Text>
-//             <Text style={styles.headerTitle}>{profile?.fullname || "Client"}</Text>
-//           </View>
-//           <TouchableOpacity onPress={handleLogout}>
-//             {profile?.avatar_url ? (
-//               <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} />
-//             ) : (
-//               <Ionicons name="person-circle" size={48} color="#fff" />
-//             )}
-//           </TouchableOpacity>
-//         </View>
-//       </LinearGradient>
-
-//       <ScrollView
-//         style={styles.scrollView}
-//         contentContainerStyle={styles.scrollContent}
-//         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#4f46e5']} />}
-//       >
-//         <Text style={styles.sectionTitle}>💰 Mes finances</Text>
-//         <View style={styles.cardsGrid}>
-//           <StatCard icon="wallet-outline" label="Total crédits" value={stats.totalCredits} color="#3b82f6" bgColor="#eff6ff" />
-//           <StatCard icon="checkmark-done-outline" label="Total payé" value={stats.totalPaid} color="#10b981" bgColor="#ecfdf5" />
-//           <StatCard icon="time-outline" label="Reste à payer" value={stats.remaining} color="#f43f5e" bgColor="#fff1f2" />
-//         </View>
-
-//         <TouchableOpacity style={styles.menuButton} onPress={() => navigation.navigate("ClientCredits")}>
-//           <Ionicons name="card-outline" size={22} color="#4f46e5" />
-//           <Text style={styles.menuButtonText}>Mes crédits</Text>
-//           <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
-//         </TouchableOpacity>
-
-//         <TouchableOpacity style={styles.menuButton} onPress={() => navigation.navigate("ClientPayments")}>
-//           <Ionicons name="cash-outline" size={22} color="#4f46e5" />
-//           <Text style={styles.menuButtonText}>Mes paiements</Text>
-//           <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
-//         </TouchableOpacity>
-
-//         <TouchableOpacity style={styles.menuButton} onPress={() => navigation.navigate("ClientProfile")}>
-//           <Ionicons name="person-outline" size={22} color="#4f46e5" />
-//           <Text style={styles.menuButtonText}>Mon profil</Text>
-//           <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
-//         </TouchableOpacity>
-//       </ScrollView>
-//     </View>
-//   );
-// }
-
-// const StatCard = ({ icon, label, value, color, bgColor }: any) => (
-//   <View style={[styles.statCard, { backgroundColor: bgColor }]}>
-//     <View style={[styles.iconCircle, { backgroundColor: color + '20' }]}>
-//       <Ionicons name={icon} size={22} color={color} />
-//     </View>
-//     <Text style={styles.statLabel}>{label}</Text>
-//     <Text style={styles.statValue}>{value?.toLocaleString() || 0} GDE</Text>
-//   </View>
-// );
-
-// const styles = StyleSheet.create({
-//   root: { flex: 1, backgroundColor: '#f8fafc' },
-//   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-//   loadingText: { marginTop: 12, color: '#64748b' },
-//   header: {
-//     paddingTop: 50, paddingBottom: 30, paddingHorizontal: 20,
-//     borderBottomLeftRadius: 30, borderBottomRightRadius: 30,
-//     shadowColor: '#4f46e5', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.2, shadowRadius: 20, elevation: 10,
-//   },
-//   headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-//   greeting: { color: '#e0e7ff', fontSize: 16 },
-//   headerTitle: { color: '#fff', fontSize: 26, fontWeight: 'bold' },
-//   avatarImage: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, borderColor: '#fff' },
-//   scrollView: { flex: 1, marginTop: -10 },
-//   scrollContent: { paddingHorizontal: 20, paddingBottom: 30 },
-//   sectionTitle: { fontSize: 18, fontWeight: '700', color: '#1e293b', marginTop: 24, marginBottom: 16 },
-//   cardsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-//   statCard: {
-//     width: (width - 56) / 2, padding: 16, borderRadius: 20, marginBottom: 12,
-//     borderWidth: 1, borderColor: '#f1f5f9',
-//   },
-//   iconCircle: { width: 44, height: 44, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginBottom: 16 },
-//   statLabel: { fontSize: 13, color: '#64748b', fontWeight: '500', marginBottom: 4 },
-//   statValue: { fontSize: 22, fontWeight: '800', color: '#0f172a' },
-//   menuButton: {
-//     flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff',
-//     borderRadius: 16, padding: 16, marginTop: 12,
-//     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2,
-//   },
-//   menuButtonText: { flex: 1, marginLeft: 12, fontSize: 16, fontWeight: '600', color: '#1e293b' },
-// });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import { useEffect, useState, useCallback } from "react";
 import {
   View,
@@ -297,7 +98,7 @@ export default function ClientDashboard({ navigation }: any) {
   if (loading && !refreshing) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#4f46e5" />
+        <ActivityIndicator size="large" color="#1E3A5F" />
         <Text style={styles.loadingText}>Chargement...</Text>
       </View>
     );
@@ -305,11 +106,11 @@ export default function ClientDashboard({ navigation }: any) {
 
   return (
     <View style={styles.root}>
-      {/* Header avec profil et bouton logout */}
+      {/* Header avec dégradé principal */}
       <LinearGradient
-        colors={["#4f46e5", "#7c3aed", "#4338ca"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={["#1E3A5F", "#3B82F6"]}
+        start={{ x: 0, y: 1 }}
+        end={{ x: 1, y: 0 }}
         style={styles.header}
       >
         <View style={styles.headerTop}>
@@ -320,7 +121,6 @@ export default function ClientDashboard({ navigation }: any) {
             </Text>
           </View>
 
-          {/* Avatar avec badge de déconnexion */}
           <TouchableOpacity
             style={styles.avatarContainer}
             onPress={handleLogout}
@@ -332,7 +132,7 @@ export default function ClientDashboard({ navigation }: any) {
               />
             ) : (
               <LinearGradient
-                colors={["#fff", "#e0e7ff"]}
+                colors={["#F59E0B", "#F97316"]}
                 style={styles.avatarFallback}
               >
                 <Text style={styles.avatarFallbackText}>
@@ -354,8 +154,8 @@ export default function ClientDashboard({ navigation }: any) {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={["#4f46e5"]}
-            tintColor="#4f46e5"
+            colors={["#F59E0B"]}
+            tintColor="#F59E0B"
           />
         }
       >
@@ -366,22 +166,22 @@ export default function ClientDashboard({ navigation }: any) {
             icon="wallet-outline"
             label="Total crédits"
             value={stats.totalCredits}
-            color="#3b82f6"
-            bgColor="#eff6ff"
+            color="#1E3A5F"
+            bgColor="#EEF2F6"
           />
           <StatCard
             icon="checkmark-done-outline"
             label="Total payé"
             value={stats.totalPaid}
-            color="#10b981"
-            bgColor="#ecfdf5"
+            color="#10B981"
+            bgColor="#ECFDF5"
           />
           <StatCard
             icon="time-outline"
             label="Reste à payer"
             value={stats.remaining}
-            color="#f43f5e"
-            bgColor="#fff1f2"
+            color="#EF4444"
+            bgColor="#FEF2F2"
           />
         </View>
 
@@ -393,10 +193,10 @@ export default function ClientDashboard({ navigation }: any) {
           onPress={() => navigation.navigate("ClientCredits")}
         >
           <View style={styles.menuIcon}>
-            <Ionicons name="card-outline" size={24} color="#4f46e5" />
+            <Ionicons name="card-outline" size={24} color="#F59E0B" />
           </View>
           <Text style={styles.menuButtonText}>Mes crédits</Text>
-          <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
+          <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -404,10 +204,10 @@ export default function ClientDashboard({ navigation }: any) {
           onPress={() => navigation.navigate("ClientPayments")}
         >
           <View style={styles.menuIcon}>
-            <Ionicons name="cash-outline" size={24} color="#4f46e5" />
+            <Ionicons name="cash-outline" size={24} color="#F59E0B" />
           </View>
           <Text style={styles.menuButtonText}>Mes paiements</Text>
-          <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
+          <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -415,17 +215,16 @@ export default function ClientDashboard({ navigation }: any) {
           onPress={() => navigation.navigate("ClientProfile")}
         >
           <View style={styles.menuIcon}>
-            <Ionicons name="person-outline" size={24} color="#4f46e5" />
+            <Ionicons name="person-outline" size={24} color="#F59E0B" />
           </View>
           <Text style={styles.menuButtonText}>Mon profil</Text>
-          <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
+          <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
         </TouchableOpacity>
       </ScrollView>
     </View>
   );
 }
 
-// Composant StatCard amélioré
 const StatCard = ({ icon, label, value, color, bgColor }: any) => (
   <View style={[styles.statCard, { backgroundColor: bgColor }]}>
     <View style={[styles.iconCircle, { backgroundColor: color + "20" }]}>
@@ -433,26 +232,25 @@ const StatCard = ({ icon, label, value, color, bgColor }: any) => (
     </View>
     <Text style={styles.statLabel}>{label}</Text>
     <Text style={styles.statValue}>
-      {value?.toLocaleString() || 0} <Text style={styles.statUnit}>GDE</Text>
+      {value?.toLocaleString() || 0} <Text style={styles.statUnit}>Gdes</Text>
     </Text>
   </View>
 );
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#f8fafc" },
+  root: { flex: 1, backgroundColor: "#F3F4F6" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
-  loadingText: { marginTop: 12, color: "#64748b", fontSize: 14 },
+  loadingText: { marginTop: 12, color: "#6B7280", fontSize: 14 },
 
-  // Header
   header: {
     paddingTop: 50,
     paddingBottom: 30,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
-    shadowColor: "#4f46e5",
+    shadowColor: "#1E3A5F",
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.15,
     shadowRadius: 20,
     elevation: 10,
   },
@@ -461,10 +259,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  greeting: { color: "#e0e7ff", fontSize: 16 },
-  headerTitle: { color: "#fff", fontSize: 26, fontWeight: "bold" },
+  greeting: { color: "#E0E7FF", fontSize: 16 },
+  headerTitle: { color: "#FFFFFF", fontSize: 26, fontWeight: "bold" },
 
-  // Avatar et logout
   avatarContainer: {
     position: "relative",
   },
@@ -473,7 +270,7 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 28,
     borderWidth: 2,
-    borderColor: "#fff",
+    borderColor: "#FFFFFF",
   },
   avatarFallback: {
     width: 56,
@@ -482,40 +279,38 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 2,
-    borderColor: "#fff",
+    borderColor: "#FFFFFF",
   },
   avatarFallbackText: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#4f46e5",
+    color: "#FFFFFF",
   },
   logoutBadge: {
     position: "absolute",
     bottom: 0,
     right: 0,
-    backgroundColor: "#ef4444",
+    backgroundColor: "#EF4444",
     width: 24,
     height: 24,
     borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 2,
-    borderColor: "#fff",
+    borderColor: "#FFFFFF",
   },
 
-  // Contenu scrollable
   scrollView: { flex: 1, marginTop: -10 },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 30 },
 
   sectionTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1e293b",
+    color: "#374151",
     marginTop: 24,
     marginBottom: 16,
   },
 
-  // Cartes statistiques
   cardsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -524,10 +319,10 @@ const styles = StyleSheet.create({
   statCard: {
     width: (width - 56) / 2,
     padding: 18,
-    borderRadius: 20,
+    borderRadius: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: "#E5E7EB",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -544,26 +339,25 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 13,
-    color: "#64748b",
+    color: "#6B7280",
     fontWeight: "500",
     marginBottom: 4,
   },
   statValue: {
     fontSize: 22,
     fontWeight: "800",
-    color: "#0f172a",
+    color: "#374151",
   },
   statUnit: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#64748b",
+    color: "#6B7280",
   },
 
-  // Boutons de menu
   menuButton: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     marginTop: 12,
@@ -573,13 +367,13 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
+    borderColor: "#E5E7EB",
   },
   menuIcon: {
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: "#eff6ff",
+    backgroundColor: "#FFF7ED",
     justifyContent: "center",
     alignItems: "center",
     marginRight: 14,
@@ -588,6 +382,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: "600",
-    color: "#1e293b",
+    color: "#374151",
   },
 });

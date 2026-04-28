@@ -47,8 +47,8 @@ export default function AdminNavigator() {
 
       {/* Écrans client */}
       <Stack.Screen name="ClientDashboard" component={ClientDashboard} options={{ headerShown: false }} />
-      <Stack.Screen name="ClientCredits" component={ClientCreditsScreen} options={{ title: 'Mes crédits' }} />
-      <Stack.Screen name="ClientPayments" component={ClientPaymentsScreen} options={{ title: 'Mes paiements' }} />
+      <Stack.Screen name="ClientCredits" component={ClientCreditsScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="ClientPayments" component={ClientPaymentsScreen} options={{ headerShown: false }} />
       <Stack.Screen name="ClientProfile" component={ClientProfileScreen} options={{ headerShown: false }} />
     </Stack.Navigator>
   );

@@ -32,11 +32,9 @@ export default function ClientsScreen({ navigation }: any) {
   const [refreshing, setRefreshing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'inactive'>('all');
   
-  // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const headerAnim = useRef(new Animated.Value(0)).current;
 
-  // Animation d'entrée
   useEffect(() => {
     Animated.parallel([
       Animated.timing(fadeAnim, {
@@ -53,7 +51,6 @@ export default function ClientsScreen({ navigation }: any) {
     ]).start();
   }, []);
 
-  // Chargement des clients
   const loadClients = async () => {
     try {
       setLoading(true);
@@ -67,14 +64,12 @@ export default function ClientsScreen({ navigation }: any) {
     }
   };
 
-  // Refresh au focus
   useFocusEffect(
     useCallback(() => {
       loadClients();
     }, [])
   );
 
-  // Realtime
   useEffect(() => {
     const channel = supabase
       .channel("clients-realtime")
@@ -103,13 +98,11 @@ export default function ClientsScreen({ navigation }: any) {
     };
   }, []);
 
-  // Pull to refresh
   const onRefresh = () => {
     setRefreshing(true);
     loadClients();
   };
 
-  // Filtrage combiné
   const filtered = clients.filter((c) => {
     const matchesSearch = c.fullname?.toLowerCase().includes(search.toLowerCase()) ||
                          c.phone?.includes(search);
@@ -119,11 +112,9 @@ export default function ClientsScreen({ navigation }: any) {
     return matchesSearch;
   });
 
-  // Statistiques
   const activeCount = clients.filter(c => c.is_active).length;
   const inactiveCount = clients.filter(c => !c.is_active).length;
 
-  // Toggle statut
   const handleToggle = async (id: string, currentStatus: boolean) => {
     try {
       setClients((prev) =>
@@ -139,12 +130,10 @@ export default function ClientsScreen({ navigation }: any) {
     }
   };
 
-  // Navigation vers détails
   const handleClientPress = (client: any) => {
     navigation.navigate("ClientDetails", { clientId: client.id });
   };
 
-  // Rendu d'un client (utilise un composant séparé pour les hooks)
   const renderClient = ({ item, index }: { item: any; index: number }) => (
     <ClientCard
       item={item}
@@ -158,7 +147,7 @@ export default function ClientsScreen({ navigation }: any) {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
       
-      {/* Header */}
+      {/* Header avec dégradé principal */}
       <Animated.View
         style={[
           styles.header,
@@ -175,48 +164,50 @@ export default function ClientsScreen({ navigation }: any) {
         ]}
       >
         <LinearGradient
-          colors={['#4f46e5', '#7c3aed', '#4338ca']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+          colors={['#1E3A5F', '#3B82F6']}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 1, y: 0 }}
           style={styles.headerGradient}
         >
           <View style={styles.headerTop}>
-            <View>
-              {/* <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-                <Ionicons name="arrow-back" size={24} color="#fff" />
-                </TouchableOpacity> */}
-                
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+              <Ionicons name="arrow-back" size={24} color="#fff" />
+            </TouchableOpacity>
+
+            <View style={styles.headerTitleContainer}>
               <Text style={styles.headerTitle}>Clients</Text>
               <Text style={styles.headerSubtitle}>
                 {clients.length} client{clients.length > 1 ? 's' : ''} enregistré{clients.length > 1 ? 's' : ''}
               </Text>
             </View>
+
+            {/* Bouton ajouter avec dégradé accent orange */}
             <TouchableOpacity 
               style={styles.addButton}
               onPress={() => navigation.navigate("CreateClient")}
             >
               <LinearGradient
-                colors={['#fff', '#f3f4f6']}
+                colors={['#F59E0B', '#F97316']}
                 style={styles.addButtonGradient}
               >
-                <Ionicons name="add" size={24} color="#4f46e5" />
+                <Ionicons name="add" size={24} color="#fff" />
               </LinearGradient>
             </TouchableOpacity>
           </View>
 
           {/* Barre de recherche */}
           <View style={styles.searchWrapper}>
-            <Ionicons name="search-outline" size={20} color="#94a3b8" style={styles.searchIcon} />
+            <Ionicons name="search-outline" size={20} color="#94A3B8" style={styles.searchIcon} />
             <TextInput
               placeholder="Rechercher un client..."
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor="#94A3B8"
               value={search}
               onChangeText={setSearch}
               style={styles.searchInput}
             />
             {search.length > 0 && (
               <TouchableOpacity onPress={() => setSearch("")}>
-                <Ionicons name="close-circle" size={20} color="#94a3b8" />
+                <Ionicons name="close-circle" size={20} color="#94A3B8" />
               </TouchableOpacity>
             )}
           </View>
@@ -234,14 +225,14 @@ export default function ClientsScreen({ navigation }: any) {
               count={activeCount}
               active={activeFilter === 'active'}
               onPress={() => setActiveFilter('active')}
-              color="#10b981"
+              color="#10B981"
             />
             <FilterChip
               label="Inactifs"
               count={inactiveCount}
               active={activeFilter === 'inactive'}
               onPress={() => setActiveFilter('inactive')}
-              color="#ef4444"
+              color="#EF4444"
             />
           </View>
         </LinearGradient>
@@ -251,7 +242,7 @@ export default function ClientsScreen({ navigation }: any) {
       <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
         {loading && !refreshing ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#4f46e5" />
+            <ActivityIndicator size="large" color="#1E3A5F" />
             <Text style={styles.loadingText}>Chargement des clients...</Text>
           </View>
         ) : (
@@ -263,13 +254,13 @@ export default function ClientsScreen({ navigation }: any) {
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={onRefresh}
-                colors={['#4f46e5']}
-                tintColor="#4f46e5"
+                colors={['#F59E0B']}
+                tintColor="#F59E0B"
               />
             }
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
-                <Ionicons name="people-outline" size={64} color="#cbd5e1" />
+                <Ionicons name="people-outline" size={64} color="#CBD5E1" />
                 <Text style={styles.emptyTitle}>
                   {search ? 'Aucun résultat' : 'Aucun client'}
                 </Text>
@@ -297,7 +288,7 @@ export default function ClientsScreen({ navigation }: any) {
   );
 }
 
-// Composant séparé pour la carte client (corrige l'erreur des hooks)
+// Composant ClientCard avec palette adaptée
 const ClientCard = ({ item, index, onPress, onToggle }: any) => {
   const slideAnim = useRef(new Animated.Value(50)).current;
   const opacityAnim = useRef(new Animated.Value(0)).current;
@@ -337,7 +328,7 @@ const ClientCard = ({ item, index, onPress, onToggle }: any) => {
               <Image source={{ uri: item.avatar_url }} style={styles.avatarImage} />
             ) : (
               <LinearGradient
-                colors={item.is_active ? ['#10b981', '#059669'] : ['#94a3b8', '#64748b']}
+                colors={item.is_active ? ['#10B981', '#059669'] : ['#94A3B8', '#64748B']}
                 style={styles.avatarGradient}
               >
                 <Text style={styles.avatarText}>
@@ -347,14 +338,14 @@ const ClientCard = ({ item, index, onPress, onToggle }: any) => {
             )}
             <View style={[
               styles.statusDot,
-              { backgroundColor: item.is_active ? '#10b981' : '#ef4444' }
+              { backgroundColor: item.is_active ? '#10B981' : '#EF4444' }
             ]} />
           </View>
 
           <View style={styles.clientInfo}>
             <Text style={styles.clientName}>{item.fullname}</Text>
             <View style={styles.clientMeta}>
-              <Ionicons name="call-outline" size={14} color="#64748b" />
+              <Ionicons name="call-outline" size={14} color="#64748B" />
               <Text style={styles.clientPhone}>{item.phone || 'Non renseigné'}</Text>
             </View>
           </View>
@@ -377,20 +368,20 @@ const ClientCard = ({ item, index, onPress, onToggle }: any) => {
 
         <View style={styles.clientFooter}>
           <View style={styles.clientStat}>
-            <Ionicons name="calendar-outline" size={14} color="#94a3b8" />
+            <Ionicons name="calendar-outline" size={14} color="#94A3B8" />
             <Text style={styles.clientStatText}>
               Client depuis {new Date(item.created_at).toLocaleDateString('fr-FR')}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color="#cbd5e1" />
+          <Ionicons name="chevron-forward" size={20} color="#CBD5E1" />
         </View>
       </TouchableOpacity>
     </Animated.View>
   );
 };
 
-// Composant FilterChip
-const FilterChip = ({ label, count, active, onPress, color = '#4f46e5' }: any) => (
+// FilterChip : les couleurs actives utilisent la charte
+const FilterChip = ({ label, count, active, onPress, color = '#F59E0B' }: any) => (
   <TouchableOpacity
     style={[
       styles.filterChip,
@@ -422,12 +413,12 @@ const FilterChip = ({ label, count, active, onPress, color = '#4f46e5' }: any) =
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#F3F4F6',
   },
   header: {
-    shadowColor: '#4f46e5',
+    shadowColor: '#1E3A5F',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.15,
     shadowRadius: 12,
     elevation: 8,
   },
@@ -444,21 +435,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  headerTitleContainer: {
+    flex: 1,
+    marginLeft: 8,
+  },
   headerTitle: {
     fontSize: 32,
     fontWeight: '800',
-    color: '#fff',
+    color: '#FFFFFF',
     letterSpacing: -0.5,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#e0e7ff',
+    color: '#E0E7FF',
     marginTop: 2,
   },
   addButton: {
-    shadowColor: '#000',
+    shadowColor: '#F59E0B',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
+    shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 5,
   },
@@ -472,7 +476,7 @@ const styles = StyleSheet.create({
   searchWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     paddingHorizontal: 16,
     height: 52,
@@ -489,7 +493,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
-    color: '#1e293b',
+    color: '#374151',
     height: '100%',
   },
   filterContainer: {
@@ -508,10 +512,10 @@ const styles = StyleSheet.create({
   filterChipText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#fff',
+    color: '#FFFFFF',
   },
   filterChipTextActive: {
-    color: '#fff',
+    color: '#FFFFFF',
   },
   filterChipBadge: {
     backgroundColor: 'rgba(255, 255, 255, 0.3)',
@@ -525,10 +529,10 @@ const styles = StyleSheet.create({
   filterChipBadgeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#fff',
+    color: '#FFFFFF',
   },
   filterChipBadgeTextActive: {
-    color: '#fff',
+    color: '#FFFFFF',
   },
   content: {
     flex: 1,
@@ -546,7 +550,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 12,
-    color: '#64748b',
+    color: '#6B7280',
     fontSize: 14,
   },
   emptyContainer: {
@@ -557,30 +561,30 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#1e293b',
+    color: '#374151',
     marginTop: 16,
     marginBottom: 8,
   },
   emptyText: {
     fontSize: 14,
-    color: '#64748b',
+    color: '#6B7280',
     textAlign: 'center',
     marginBottom: 24,
   },
   emptyButton: {
-    backgroundColor: '#4f46e5',
+    backgroundColor: '#F59E0B',
     paddingHorizontal: 24,
     paddingVertical: 14,
     borderRadius: 12,
   },
   emptyButtonText: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 16,
   },
   clientCard: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     shadowColor: '#000',
@@ -589,7 +593,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#f1f5f9',
+    borderColor: '#E5E7EB',
   },
   clientHeader: {
     flexDirection: 'row',
@@ -615,7 +619,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#fff',
+    color: '#FFFFFF',
   },
   statusDot: {
     position: 'absolute',
@@ -625,7 +629,7 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: '#FFFFFF',
   },
   clientInfo: {
     flex: 1,
@@ -633,7 +637,7 @@ const styles = StyleSheet.create({
   clientName: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#1e293b',
+    color: '#374151',
     marginBottom: 4,
   },
   clientMeta: {
@@ -643,7 +647,7 @@ const styles = StyleSheet.create({
   },
   clientPhone: {
     fontSize: 14,
-    color: '#64748b',
+    color: '#6B7280',
   },
   toggleButton: {
     paddingHorizontal: 12,
@@ -651,10 +655,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   toggleButtonActive: {
-    backgroundColor: '#ecfdf5',
+    backgroundColor: '#ECFDF5',
   },
   toggleButtonInactive: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: '#FEF2F2',
   },
   toggleButtonText: {
     fontSize: 12,
@@ -664,7 +668,7 @@ const styles = StyleSheet.create({
     color: '#059669',
   },
   toggleButtonTextInactive: {
-    color: '#dc2626',
+    color: '#DC2626',
   },
   clientFooter: {
     flexDirection: 'row',
@@ -672,7 +676,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
+    borderTopColor: '#E5E7EB',
   },
   clientStat: {
     flexDirection: 'row',
@@ -681,6 +685,6 @@ const styles = StyleSheet.create({
   },
   clientStatText: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: '#94A3B8',
   },
 });

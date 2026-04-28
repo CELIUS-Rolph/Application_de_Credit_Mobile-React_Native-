@@ -30,7 +30,6 @@ type Client = {
 };
 
 export default function CreateCreditScreen({ navigation, route }: any) {
-  // Paramètre optionnel pour pré-sélectionner un client
   const preselectedClientId = route.params?.clientId;
   
   const [clients, setClients] = useState<Client[]>([]);
@@ -45,12 +44,10 @@ export default function CreateCreditScreen({ navigation, route }: any) {
   const [loading, setLoading] = useState(false);
   const [loadingClients, setLoadingClients] = useState(true);
   
-  // Validations
   const [productValid, setProductValid] = useState(false);
   const [quantityValid, setQuantityValid] = useState(false);
   const [unitPriceValid, setUnitPriceValid] = useState(false);
   
-  // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const cardScaleAnim = useRef(new Animated.Value(0.95)).current;
@@ -59,26 +56,12 @@ export default function CreateCreditScreen({ navigation, route }: any) {
     loadClients();
     
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 400,
-        useNativeDriver: true,
-      }),
-      Animated.spring(cardScaleAnim, {
-        toValue: 1,
-        friction: 8,
-        tension: 40,
-        useNativeDriver: true,
-      }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 400, useNativeDriver: true }),
+      Animated.spring(cardScaleAnim, { toValue: 1, friction: 8, tension: 40, useNativeDriver: true }),
     ]).start();
   }, []);
 
-  // Validation en temps réel
   useEffect(() => {
     setProductValid(product.trim().length >= 2);
   }, [product]);
@@ -100,12 +83,9 @@ export default function CreateCreditScreen({ navigation, route }: any) {
       const activeClients = data.filter((c: Client) => c.is_active);
       setClients(activeClients);
       
-      // Pré-sélectionner le client si fourni
       if (preselectedClientId) {
         const preselected = activeClients.find((c: Client) => c.id === preselectedClientId);
-        if (preselected) {
-          setSelectedClient(preselected);
-        }
+        if (preselected) setSelectedClient(preselected);
       }
     } catch (error: any) {
       Alert.alert("Erreur", error.message);
@@ -141,21 +121,18 @@ export default function CreateCreditScreen({ navigation, route }: any) {
     if (!selectedClient) {
       return Alert.alert("Erreur", "Veuillez sélectionner un client");
     }
-
     if (!productValid || !quantityValid || !unitPriceValid) {
       return Alert.alert("Erreur", "Veuillez remplir correctement tous les champs");
     }
-
     if (isLimitExceeded) {
       return Alert.alert(
         "Limite dépassée",
-        `Le total de ${futureTotal.toLocaleString()} Gdes dépasse la limite de 100 000 Gdes`
+        `Le total de ${futureTotal.toLocaleString()} Gdess dépasse la limite de 100 000 Gdess`
       );
     }
 
     try {
       setLoading(true);
-
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Utilisateur non connecté");
 
@@ -174,7 +151,7 @@ export default function CreateCreditScreen({ navigation, route }: any) {
 
       Alert.alert(
         "✅ Crédit créé",
-        `Crédit de ${totalAmount.toLocaleString()} Gdes ajouté pour ${selectedClient.fullname}`,
+        `Crédit de ${totalAmount.toLocaleString()} Gdess ajouté pour ${selectedClient.fullname}`,
         [{ text: "OK", onPress: () => navigation.goBack() }]
       );
     } catch (error: any) {
@@ -186,14 +163,22 @@ export default function CreateCreditScreen({ navigation, route }: any) {
   };
 
   const formatCurrency = (amount: number) => {
-    return `${amount.toLocaleString()} Gdes`;
+    return `${amount.toLocaleString()} Gdess`;
   };
 
   const getProgressColor = () => {
     const percentage = (futureTotal / 100000) * 100;
-    if (percentage < 50) return '#10b981';
-    if (percentage < 80) return '#f59e0b';
-    return '#ef4444';
+    if (percentage < 50) return '#10B981';
+    if (percentage < 80) return '#F59E0B';
+    return '#EF4444';
+  };
+
+  // Couleur pour la barre de dette actuelle
+  const getCurrentDebtColor = () => {
+    const perc = (currentTotal / 100000) * 100;
+    if (perc < 50) return '#10B981';
+    if (perc < 80) return '#F59E0B';
+    return '#EF4444';
   };
 
   return (
@@ -203,47 +188,32 @@ export default function CreateCreditScreen({ navigation, route }: any) {
     >
       <StatusBar barStyle="light-content" />
       
-      {/* Header */}
+      {/* Header avec dégradé principal */}
       <LinearGradient
-        colors={['#4f46e5', '#7c3aed', '#4338ca']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={['#1E3A5F', '#3B82F6']}
+        start={{ x: 0, y: 1 }}
+        end={{ x: 1, y: 0 }}
         style={styles.header}
       >
         <View style={styles.headerContent}>
-          <TouchableOpacity 
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
             <Ionicons name="close" size={24} color="#fff" />
           </TouchableOpacity>
-          
           <Text style={styles.headerTitle}>Nouveau crédit</Text>
-          
           <View style={{ width: 44 }} />
         </View>
       </LinearGradient>
 
-      <ScrollView 
-        style={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <Animated.View
-          style={[
-            styles.contentInner,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }]
-            }
-          ]}
-        >
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <Animated.View style={[styles.contentInner, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+          
           {/* Sélection du client */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Client</Text>
             
             {loadingClients ? (
               <View style={styles.loadingPicker}>
-                <ActivityIndicator size="small" color="#4f46e5" />
+                <ActivityIndicator size="small" color="#1E3A5F" />
               </View>
             ) : (
               <>
@@ -255,7 +225,7 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                     {selectedClient ? (
                       <>
                         <LinearGradient
-                          colors={['#4f46e5', '#7c3aed']}
+                          colors={['#F59E0B', '#F97316']}
                           style={styles.clientAvatarSmall}
                         >
                           <Text style={styles.clientAvatarText}>
@@ -272,7 +242,7 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                     ) : (
                       <>
                         <View style={styles.clientAvatarPlaceholder}>
-                          <Ionicons name="person-outline" size={24} color="#94a3b8" />
+                          <Ionicons name="person-outline" size={24} color="#94A3B8" />
                         </View>
                         <Text style={styles.clientSelectorPlaceholder}>
                           Sélectionner un client
@@ -280,11 +250,7 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                       </>
                     )}
                   </View>
-                  <Ionicons 
-                    name={showClientPicker ? "chevron-up" : "chevron-down"} 
-                    size={20} 
-                    color="#64748b" 
-                  />
+                  <Ionicons name={showClientPicker ? "chevron-up" : "chevron-down"} size={20} color="#6B7280" />
                 </TouchableOpacity>
 
                 {showClientPicker && (
@@ -293,34 +259,29 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                       {clients.map((client) => (
                         <TouchableOpacity
                           key={client.id}
-                          style={[
-                            styles.clientItem,
-                            selectedClient?.id === client.id && styles.clientItemSelected
-                          ]}
+                          style={[styles.clientItem, selectedClient?.id === client.id && styles.clientItemSelected]}
                           onPress={() => {
                             setSelectedClient(client);
                             setShowClientPicker(false);
                           }}
                         >
                           <LinearGradient
-                            colors={selectedClient?.id === client.id ? ['#4f46e5', '#7c3aed'] : ['#e2e8f0', '#cbd5e1']}
+                            colors={
+                              selectedClient?.id === client.id
+                                ? ['#F59E0B', '#F97316']
+                                : ['#E5E7EB', '#D1D5DB']
+                            }
                             style={styles.clientItemAvatar}
                           >
-                            <Text style={[
-                              styles.clientItemAvatarText,
-                              selectedClient?.id === client.id && styles.clientItemAvatarTextSelected
-                            ]}>
+                            <Text style={[styles.clientItemAvatarText, selectedClient?.id === client.id && styles.clientItemAvatarTextSelected]}>
                               {client.fullname.charAt(0).toUpperCase()}
                             </Text>
                           </LinearGradient>
-                          <Text style={[
-                            styles.clientItemName,
-                            selectedClient?.id === client.id && styles.clientItemNameSelected
-                          ]}>
+                          <Text style={[styles.clientItemName, selectedClient?.id === client.id && styles.clientItemNameSelected]}>
                             {client.fullname}
                           </Text>
                           {selectedClient?.id === client.id && (
-                            <Ionicons name="checkmark-circle" size={20} color="#4f46e5" />
+                            <Ionicons name="checkmark-circle" size={20} color="#F59E0B" />
                           )}
                         </TouchableOpacity>
                       ))}
@@ -335,7 +296,7 @@ export default function CreateCreditScreen({ navigation, route }: any) {
           {selectedClient && (
             <Animated.View style={[styles.debtCard, { transform: [{ scale: cardScaleAnim }] }]}>
               <View style={styles.debtHeader}>
-                <Ionicons name="wallet-outline" size={20} color="#64748b" />
+                <Ionicons name="wallet-outline" size={20} color="#6B7280" />
                 <Text style={styles.debtLabel}>Dette actuelle</Text>
               </View>
               <Text style={styles.debtAmount}>{formatCurrency(currentTotal)}</Text>
@@ -353,12 +314,12 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                       styles.limitFill, 
                       { 
                         width: `${Math.min((currentTotal / 100000) * 100, 100)}%`,
-                        backgroundColor: currentTotal > 100000 ? '#ef4444' : '#4f46e5'
+                        backgroundColor: getCurrentDebtColor()
                       }
                     ]} 
                   />
                 </View>
-                <Text style={styles.limitMax}>Limite: 100 000 Gdes</Text>
+                <Text style={styles.limitMax}>Limite: 100 000 Gdess</Text>
               </View>
             </Animated.View>
           )}
@@ -374,10 +335,10 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                   styles.inputWrapper,
                   product && (productValid ? styles.inputValid : styles.inputInvalid)
                 ]}>
-                  <Ionicons name="cube-outline" size={20} color="#64748b" style={styles.inputIcon} />
+                  <Ionicons name="cube-outline" size={20} color="#64748B" style={styles.inputIcon} />
                   <TextInput
                     placeholder="Ex: Ciment, Riz, Matériel..."
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor="#94A3B8"
                     style={styles.input}
                     value={product}
                     onChangeText={setProduct}
@@ -386,7 +347,7 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                     <Ionicons 
                       name={productValid ? "checkmark-circle" : "alert-circle"} 
                       size={20} 
-                      color={productValid ? '#10b981' : '#ef4444'} 
+                      color={productValid ? '#10B981' : '#EF4444'} 
                     />
                   )}
                 </View>
@@ -401,7 +362,7 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                   ]}>
                     <TextInput
                       placeholder="0"
-                      placeholderTextColor="#94a3b8"
+                      placeholderTextColor="#94A3B8"
                       style={styles.input}
                       keyboardType="numeric"
                       value={quantity}
@@ -418,7 +379,7 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                   ]}>
                     <TextInput
                       placeholder="0"
-                      placeholderTextColor="#94a3b8"
+                      placeholderTextColor="#94A3B8"
                       style={styles.input}
                       keyboardType="numeric"
                       value={unitPrice}
@@ -444,16 +405,11 @@ export default function CreateCreditScreen({ navigation, route }: any) {
               
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>Total après crédit</Text>
-                <Text style={[
-                  styles.summaryValue,
-                  styles.totalValue,
-                  { color: getProgressColor() }
-                ]}>
+                <Text style={[styles.summaryValue, styles.totalValue, { color: getProgressColor() }]}>
                   {formatCurrency(futureTotal)}
                 </Text>
               </View>
 
-              {/* Barre de progression */}
               <View style={styles.totalProgressContainer}>
                 <View style={styles.totalProgressBar}>
                   <View 
@@ -468,33 +424,30 @@ export default function CreateCreditScreen({ navigation, route }: any) {
                 </View>
                 <View style={styles.totalProgressLabels}>
                   <Text style={styles.totalProgressText}>Actuel: {formatCurrency(currentTotal)}</Text>
-                  <Text style={styles.totalProgressText}>Limite: 100 000 Gdes</Text>
+                  <Text style={styles.totalProgressText}>Limite: 100 000 Gdess</Text>
                 </View>
               </View>
 
               {isLimitExceeded && (
                 <View style={styles.warningBanner}>
-                  <Ionicons name="warning" size={20} color="#ef4444" />
+                  <Ionicons name="warning" size={20} color="#EF4444" />
                   <Text style={styles.warningText}>
-                    Limite de 100 000 Gdes dépassée
+                    Limite de 100 000 Gdess dépassée
                   </Text>
                 </View>
               )}
             </Animated.View>
           )}
 
-          {/* Bouton de création */}
+          {/* Bouton de création avec dégradé accent (orange) */}
           <TouchableOpacity
-            style={[
-              styles.createButton,
-              !isFormValid && styles.createButtonDisabled
-            ]}
+            style={[styles.createButton, !isFormValid && styles.createButtonDisabled]}
             onPress={handleCreate}
             disabled={!isFormValid || loading}
             activeOpacity={0.8}
           >
             <LinearGradient
-              colors={!isFormValid ? ['#94a3b8', '#64748b'] : ['#4f46e5', '#7c3aed']}
+              colors={!isFormValid ? ['#94A3B8', '#64748B'] : ['#F59E0B', '#F97316']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.createButtonGradient}
@@ -516,16 +469,18 @@ export default function CreateCreditScreen({ navigation, route }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8fafc',
-  },
+  container: { flex: 1, backgroundColor: '#F3F4F6' },
   header: {
     paddingTop: 60,
     paddingBottom: 20,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
+    shadowColor: '#1E3A5F',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
   },
   headerContent: {
     flexDirection: 'row',
@@ -543,7 +498,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#fff',
+    color: '#FFFFFF',
   },
   content: {
     flex: 1,
@@ -560,13 +515,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1e293b',
+    color: '#374151',
     marginBottom: 12,
   },
   
   // Sélecteur de client
   loadingPicker: {
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
@@ -575,7 +530,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 12,
     shadowColor: '#000',
@@ -600,13 +555,13 @@ const styles = StyleSheet.create({
   clientAvatarText: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#fff',
+    color: '#FFFFFF',
   },
   clientAvatarPlaceholder: {
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: '#F3F4F6',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
@@ -617,19 +572,19 @@ const styles = StyleSheet.create({
   clientName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1e293b',
+    color: '#374151',
     marginBottom: 2,
   },
   clientPhone: {
     fontSize: 13,
-    color: '#64748b',
+    color: '#6B7280',
   },
   clientSelectorPlaceholder: {
     fontSize: 16,
-    color: '#94a3b8',
+    color: '#9CA3AF',
   },
   clientPicker: {
-    backgroundColor: '#fff',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     marginTop: 8,
     padding: 8,
@@ -650,7 +605,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   clientItemSelected: {
-    backgroundColor: '#f5f3ff',
+    backgroundColor: '#FFF7ED', // fond légèrement orangé
   },
   clientItemAvatar: {
     width: 40,
@@ -663,30 +618,30 @@ const styles = StyleSheet.create({
   clientItemAvatarText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#64748b',
+    color: '#6B7280',
   },
   clientItemAvatarTextSelected: {
-    color: '#fff',
+    color: '#FFFFFF',
   },
   clientItemName: {
     flex: 1,
     fontSize: 15,
-    color: '#475569',
+    color: '#374151',
   },
   clientItemNameSelected: {
-    color: '#4f46e5',
+    color: '#F59E0B',
     fontWeight: '600',
   },
   
   // Carte de dette
   debtCard: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     padding: 20,
     marginBottom: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.05,
     shadowRadius: 12,
     elevation: 3,
   },
@@ -697,13 +652,13 @@ const styles = StyleSheet.create({
   },
   debtLabel: {
     fontSize: 14,
-    color: '#64748b',
+    color: '#6B7280',
     marginLeft: 8,
   },
   debtAmount: {
     fontSize: 32,
     fontWeight: '800',
-    color: '#1e293b',
+    color: '#374151',
     marginBottom: 16,
   },
   limitContainer: {
@@ -716,16 +671,16 @@ const styles = StyleSheet.create({
   },
   limitLabel: {
     fontSize: 13,
-    color: '#64748b',
+    color: '#6B7280',
   },
   limitPercent: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#475569',
+    color: '#374151',
   },
   limitBar: {
     height: 8,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: '#E5E7EB',
     borderRadius: 10,
     overflow: 'hidden',
     marginBottom: 8,
@@ -736,14 +691,14 @@ const styles = StyleSheet.create({
   },
   limitMax: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: '#9CA3AF',
     textAlign: 'right',
   },
   
   // Formulaire
   formCard: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     padding: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
@@ -757,27 +712,27 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#475569',
+    color: '#374151',
     marginBottom: 8,
     marginLeft: 4,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f8fafc',
-    borderRadius: 14,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#e2e8f0',
+    borderColor: '#E5E7EB',
     paddingHorizontal: 14,
     height: 52,
   },
   inputValid: {
-    borderColor: '#10b981',
-    backgroundColor: '#f0fdf4',
+    borderColor: '#10B981',
+    backgroundColor: '#F0FDF4',
   },
   inputInvalid: {
-    borderColor: '#ef4444',
-    backgroundColor: '#fef2f2',
+    borderColor: '#EF4444',
+    backgroundColor: '#FEF2F2',
   },
   inputIcon: {
     marginRight: 12,
@@ -785,7 +740,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#1e293b',
+    color: '#374151',
     height: '100%',
   },
   rowInputs: {
@@ -794,20 +749,20 @@ const styles = StyleSheet.create({
   
   // Résumé
   summaryCard: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     padding: 20,
     marginBottom: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
+    shadowOpacity: 0.05,
     shadowRadius: 12,
     elevation: 3,
   },
   summaryTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1e293b',
+    color: '#374151',
     marginBottom: 16,
   },
   summaryRow: {
@@ -818,12 +773,12 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 15,
-    color: '#64748b',
+    color: '#6B7280',
   },
   summaryValue: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1e293b',
+    color: '#374151',
   },
   totalValue: {
     fontSize: 22,
@@ -831,7 +786,7 @@ const styles = StyleSheet.create({
   },
   summaryDivider: {
     height: 1,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: '#E5E7EB',
     marginVertical: 12,
   },
   totalProgressContainer: {
@@ -839,7 +794,7 @@ const styles = StyleSheet.create({
   },
   totalProgressBar: {
     height: 10,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: '#E5E7EB',
     borderRadius: 10,
     overflow: 'hidden',
     marginBottom: 8,
@@ -854,20 +809,20 @@ const styles = StyleSheet.create({
   },
   totalProgressText: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: '#9CA3AF',
   },
   warningBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fef2f2',
+    backgroundColor: '#FEF2F2',
     borderRadius: 12,
     padding: 12,
     marginTop: 16,
     gap: 8,
   },
   warningText: {
-    color: '#ef4444',
+    color: '#EF4444',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -876,9 +831,9 @@ const styles = StyleSheet.create({
   createButton: {
     borderRadius: 16,
     overflow: 'hidden',
-    shadowColor: '#4f46e5',
+    shadowColor: '#F59E0B',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.35,
     shadowRadius: 16,
     elevation: 8,
   },
@@ -893,7 +848,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   createButtonText: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontSize: 18,
     fontWeight: '700',
   },

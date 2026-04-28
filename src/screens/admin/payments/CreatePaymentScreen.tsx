@@ -13,6 +13,7 @@ import {
   Animated,
   StatusBar,
   Dimensions,
+  Image,
 } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from "@expo/vector-icons";
@@ -38,7 +39,6 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
   const [amountValid, setAmountValid] = useState(false);
   const [selectedPreset, setSelectedPreset] = useState<number | null>(null);
   
-  // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
   const headerAnim = useRef(new Animated.Value(0)).current;
@@ -46,7 +46,6 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
   const isFullyPaid = remaining <= 0;
   const progress = credit?.total_amount > 0 ? (paid / credit.total_amount) * 100 : 0;
 
-  // Préréglages de montants (25%, 50%, 75%, 100%)
   const presets = [
     { label: "25%", value: remaining * 0.25 },
     { label: "50%", value: remaining * 0.5 },
@@ -58,22 +57,9 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
     loadStatus();
     
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 400,
-        useNativeDriver: true,
-      }),
-      Animated.spring(headerAnim, {
-        toValue: 1,
-        friction: 8,
-        tension: 40,
-        useNativeDriver: true,
-      }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 400, useNativeDriver: true }),
+      Animated.spring(headerAnim, { toValue: 1, friction: 8, tension: 40, useNativeDriver: true }),
     ]).start();
   }, [credit]);
 
@@ -103,7 +89,7 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
   };
 
   const formatCurrency = (value: number) => {
-    return `${value.toLocaleString()} Gdes`;
+    return `${value.toLocaleString()} Gdess`;
   };
 
   const formatDate = (date: string) => {
@@ -166,24 +152,24 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
         <html>
         <head>
           <style>
-            body { font-family: Arial, sans-serif; padding: 30px; background: #f8fafc; }
-            .header { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 25px; border-radius: 16px; margin-bottom: 25px; text-align: center; }
+            body { font-family: Arial, sans-serif; padding: 30px; background: #F3F4F6; }
+            .header { background: linear-gradient(135deg, #1E3A5F, #3B82F6); color: white; padding: 25px; border-radius: 16px; margin-bottom: 25px; text-align: center; }
             .header h1 { margin: 0; font-size: 28px; }
             .header p { margin: 5px 0 0; opacity: 0.9; }
             .card { background: white; border-radius: 16px; padding: 25px; margin-bottom: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-            .section-title { color: #1e293b; font-size: 18px; font-weight: bold; margin-bottom: 15px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+            .section-title { color: #374151; font-size: 18px; font-weight: bold; margin-bottom: 15px; border-bottom: 2px solid #E5E7EB; padding-bottom: 10px; }
             .info-row { display: flex; margin-bottom: 12px; }
-            .info-label { width: 150px; color: #64748b; font-weight: 500; }
-            .info-value { color: #1e293b; font-weight: 600; flex: 1; }
-            .receipt-box { background: #f0fdf4; border: 2px solid #10b981; border-radius: 12px; padding: 25px; text-align: center; margin: 20px 0; }
-            .receipt-amount { font-size: 42px; font-weight: bold; color: #10b981; }
-            .receipt-label { color: #64748b; font-size: 14px; margin-top: 5px; }
-            .summary-box { background: #f8fafc; border-radius: 12px; padding: 20px; }
+            .info-label { width: 150px; color: #6B7280; font-weight: 500; }
+            .info-value { color: #374151; font-weight: 600; flex: 1; }
+            .receipt-box { background: #ECFDF5; border: 2px solid #10B981; border-radius: 12px; padding: 25px; text-align: center; margin: 20px 0; }
+            .receipt-amount { font-size: 42px; font-weight: bold; color: #10B981; }
+            .receipt-label { color: #6B7280; font-size: 14px; margin-top: 5px; }
+            .summary-box { background: #F3F4F6; border-radius: 12px; padding: 20px; }
             .summary-row { display: flex; justify-content: space-between; padding: 10px 0; }
-            .summary-label { color: #64748b; }
-            .summary-value { font-weight: 600; color: #1e293b; }
-            .footer { text-align: center; margin-top: 40px; color: #94a3b8; font-size: 12px; }
-            .success-stamp { color: #10b981; font-size: 18px; font-weight: bold; text-align: center; margin-top: 20px; }
+            .summary-label { color: #6B7280; }
+            .summary-value { font-weight: 600; color: #374151; }
+            .footer { text-align: center; margin-top: 40px; color: #9CA3AF; font-size: 12px; }
+            .success-stamp { color: #10B981; font-size: 18px; font-weight: bold; text-align: center; margin-top: 20px; }
           </style>
         </head>
         <body>
@@ -230,11 +216,11 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
               </div>
               <div class="summary-row">
                 <span class="summary-label">Total payé</span>
-                <span class="summary-value" style="color: #10b981;">${formatCurrency(newPaid)}</span>
+                <span class="summary-value" style="color: #10B981;">${formatCurrency(newPaid)}</span>
               </div>
-              <div class="summary-row" style="border-top: 1px solid #e2e8f0; margin-top: 10px; padding-top: 15px;">
+              <div class="summary-row" style="border-top: 1px solid #E5E7EB; margin-top: 10px; padding-top: 15px;">
                 <span class="summary-label" style="font-weight: bold;">Reste à payer</span>
-                <span class="summary-value" style="font-weight: bold; color: ${newRemaining > 0 ? '#ef4444' : '#10b981'};">${formatCurrency(newRemaining)}</span>
+                <span class="summary-value" style="font-weight: bold; color: ${newRemaining > 0 ? '#EF4444' : '#10B981'};">${formatCurrency(newRemaining)}</span>
               </div>
             </div>
           </div>
@@ -254,11 +240,10 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
     }
   };
 
-  // Sécurité
   if (!credit) {
     return (
       <View style={styles.center}>
-        <Ionicons name="alert-circle-outline" size={64} color="#ef4444" />
+        <Ionicons name="alert-circle-outline" size={64} color="#EF4444" />
         <Text style={styles.errorText}>Aucun crédit sélectionné</Text>
         <TouchableOpacity style={styles.errorButton} onPress={() => navigation.goBack()}>
           <Text style={styles.errorButtonText}>Retour</Text>
@@ -270,7 +255,7 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#4f46e5" />
+        <ActivityIndicator size="large" color="#1E3A5F" />
         <Text style={styles.loadingText}>Chargement...</Text>
       </View>
     );
@@ -283,77 +268,49 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
     >
       <StatusBar barStyle="light-content" />
       
-      {/* Header */}
       <Animated.View
-        style={[
-          styles.header,
-          {
-            transform: [
-              {
-                translateY: headerAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [-100, 0],
-                }),
-              },
-            ],
-          },
-        ]}
-      >
+        style={[styles.header, { transform: [{ translateY: headerAnim.interpolate({ inputRange: [0, 1], outputRange: [-100, 0] }) }] }]}>
         <LinearGradient
-          colors={['#4f46e5', '#7c3aed', '#4338ca']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+          colors={['#1E3A5F', '#3B82F6']}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 1, y: 0 }}
           style={styles.headerGradient}
         >
           <View style={styles.headerContent}>
-            <TouchableOpacity 
-              style={styles.backButton}
-              onPress={() => navigation.goBack()}
-            >
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
               <Ionicons name="close" size={24} color="#fff" />
             </TouchableOpacity>
-            
             <Text style={styles.headerTitle}>Nouveau paiement</Text>
-            
             <View style={{ width: 44 }} />
           </View>
         </LinearGradient>
       </Animated.View>
 
-      <ScrollView 
-        style={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <Animated.View
-          style={[
-            styles.contentInner,
-            {
-              opacity: fadeAnim,
-              transform: [{ translateY: slideAnim }]
-            }
-          ]}
-        >
-          {/* Alerte crédit soldé */}
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <Animated.View style={[styles.contentInner, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+          
           {isFullyPaid && (
             <View style={styles.soldAlert}>
               <Ionicons name="checkmark-circle" size={24} color="#059669" />
-              <Text style={styles.soldAlertText}>
-                Ce crédit est entièrement remboursé
-              </Text>
+              <Text style={styles.soldAlertText}>Ce crédit est entièrement remboursé</Text>
             </View>
           )}
 
-          {/* Carte Client & Produit */}
+          {/* Carte Client & Produit avec photo */}
           <View style={styles.card}>
             <View style={styles.clientSection}>
-              <LinearGradient
-                colors={['#4f46e5', '#7c3aed']}
-                style={styles.clientAvatar}
-              >
-                <Text style={styles.clientAvatarText}>
-                  {credit.clients?.fullname?.charAt(0).toUpperCase() || 'C'}
-                </Text>
-              </LinearGradient>
+              {credit.clients?.avatar_url ? (
+                <Image source={{ uri: credit.clients.avatar_url }} style={styles.avatarImage} />
+              ) : (
+                <LinearGradient
+                  colors={['#F59E0B', '#F97316']}
+                  style={styles.avatarGradient}
+                >
+                  <Text style={styles.clientAvatarText}>
+                    {credit.clients?.fullname?.charAt(0).toUpperCase() || 'C'}
+                  </Text>
+                </LinearGradient>
+              )}
               <View style={styles.clientDetails}>
                 <Text style={styles.clientName}>{credit.clients?.fullname || 'Client inconnu'}</Text>
                 <Text style={styles.productName}>{credit.product || 'Produit non spécifié'}</Text>
@@ -375,27 +332,26 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
               
               <View style={styles.financialItem}>
                 <Text style={styles.financialLabel}>Déjà payé</Text>
-                <Text style={[styles.financialValue, { color: '#10b981' }]}>{formatCurrency(paid)}</Text>
+                <Text style={[styles.financialValue, { color: '#10B981' }]}>{formatCurrency(paid)}</Text>
               </View>
               
               <View style={styles.financialDivider} />
               
               <View style={styles.financialItem}>
                 <Text style={styles.financialLabel}>Reste à payer</Text>
-                <Text style={[styles.financialValue, { color: remaining > 0 ? '#ef4444' : '#10b981' }]}>
+                <Text style={[styles.financialValue, { color: remaining > 0 ? '#EF4444' : '#10B981' }]}>
                   {formatCurrency(remaining)}
                 </Text>
               </View>
             </View>
 
-            {/* Barre de progression */}
             <View style={styles.progressSection}>
               <View style={styles.progressHeader}>
                 <Text style={styles.progressLabel}>Progression</Text>
                 <Text style={styles.progressPercent}>{Math.round(progress)}%</Text>
               </View>
               <View style={styles.progressBar}>
-                <View style={[styles.progressFill, { width: `${progress}%` }]} />
+                <View style={[styles.progressFill, { width: `${progress}%`, backgroundColor: progress >= 100 ? '#10B981' : '#F59E0B' }]} />
               </View>
             </View>
           </View>
@@ -405,7 +361,6 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
             <View style={styles.card}>
               <Text style={styles.cardTitle}>💵 Montant du paiement</Text>
               
-              {/* Préréglages */}
               <View style={styles.presetsContainer}>
                 {presets.map((preset, index) => (
                   <TouchableOpacity
@@ -416,16 +371,10 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
                     ]}
                     onPress={() => handlePresetSelect(preset.value)}
                   >
-                    <Text style={[
-                      styles.presetLabel,
-                      selectedPreset === preset.value && styles.presetLabelActive
-                    ]}>
+                    <Text style={[styles.presetLabel, selectedPreset === preset.value && styles.presetLabelActive]}>
                       {preset.label}
                     </Text>
-                    <Text style={[
-                      styles.presetValue,
-                      selectedPreset === preset.value && styles.presetValueActive
-                    ]}>
+                    <Text style={[styles.presetValue, selectedPreset === preset.value && styles.presetValueActive]}>
                       {Math.round(preset.value).toLocaleString()}
                     </Text>
                   </TouchableOpacity>
@@ -433,15 +382,12 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
               </View>
 
               <View style={styles.inputSection}>
-                <Text style={styles.inputLabel}>Montant (Gdes)</Text>
-                <View style={[
-                  styles.inputWrapper,
-                  amount && (amountValid ? styles.inputValid : styles.inputInvalid)
-                ]}>
-                  <Ionicons name="cash-outline" size={20} color="#64748b" style={styles.inputIcon} />
+                <Text style={styles.inputLabel}>Montant (Gdess)</Text>
+                <View style={[styles.inputWrapper, amount && (amountValid ? styles.inputValid : styles.inputInvalid)]}>
+                  <Ionicons name="cash-outline" size={20} color="#6B7280" style={styles.inputIcon} />
                   <TextInput
                     placeholder="0"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor="#94A3B8"
                     style={styles.input}
                     value={amount}
                     onChangeText={(text) => {
@@ -451,7 +397,7 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
                     keyboardType="numeric"
                     editable={!isFullyPaid}
                   />
-                  <Text style={styles.currencyLabel}>Gdes</Text>
+                  <Text style={styles.currencyLabel}>Gdess</Text>
                 </View>
                 
                 {amount && !amountValid && (
@@ -468,15 +414,12 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
           {/* Actions */}
           <View style={styles.actionsContainer}>
             <TouchableOpacity
-              style={[
-                styles.payButton,
-                (!amountValid || isFullyPaid || submitting) && styles.payButtonDisabled
-              ]}
+              style={[styles.payButton, (!amountValid || isFullyPaid || submitting) && styles.payButtonDisabled]}
               onPress={handlePay}
               disabled={!amountValid || isFullyPaid || submitting}
             >
               <LinearGradient
-                colors={(!amountValid || isFullyPaid) ? ['#94a3b8', '#64748b'] : ['#10b981', '#059669']}
+                colors={(!amountValid || isFullyPaid) ? ['#94A3B8', '#64748B'] : ['#F59E0B', '#F97316']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.payButtonGradient}
@@ -494,10 +437,7 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
               </LinearGradient>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.cancelButton}
-              onPress={() => navigation.goBack()}
-            >
+            <TouchableOpacity style={styles.cancelButton} onPress={() => navigation.goBack()}>
               <Text style={styles.cancelButtonText}>Annuler</Text>
             </TouchableOpacity>
           </View>
@@ -508,322 +448,77 @@ export default function CreatePaymentScreen({ route, navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8fafc',
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f8fafc',
-    padding: 20,
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#ef4444',
-    marginTop: 4,
-    marginLeft: 4,
-  },
-  errorButton: {
-    backgroundColor: '#4f46e5',
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    borderRadius: 12,
-    marginTop: 16,
-  },
-  errorButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 16,
-  },
-  loadingText: {
-    marginTop: 12,
-    color: '#64748b',
-    fontSize: 14,
-  },
+  container: { flex: 1, backgroundColor: '#F3F4F6' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F3F4F6', padding: 20 },
+  errorText: { fontSize: 16, color: '#EF4444', marginTop: 4, marginLeft: 4 },
+  errorButton: { backgroundColor: '#1E3A5F', paddingHorizontal: 24, paddingVertical: 14, borderRadius: 12, marginTop: 16 },
+  errorButtonText: { color: '#FFFFFF', fontWeight: '600', fontSize: 16 },
+  loadingText: { marginTop: 12, color: '#6B7280', fontSize: 14 },
   
-  // Header
-  header: {
-    shadowColor: '#4f46e5',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 8,
-  },
+  header: { shadowColor: '#1E3A5F', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 8 },
   headerGradient: {
-    paddingTop: 60,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
+    paddingTop: 60, paddingBottom: 20, paddingHorizontal: 20,
+    borderBottomLeftRadius: 30, borderBottomRightRadius: 30,
   },
-  headerContent: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#fff',
-  },
+  headerContent: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  backButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', justifyContent: 'center', alignItems: 'center' },
+  headerTitle: { fontSize: 20, fontWeight: '700', color: '#FFFFFF' },
   
-  // Content
-  content: {
-    flex: 1,
-    marginTop: -10,
-  },
-  contentInner: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 40,
-  },
+  content: { flex: 1, marginTop: -10 },
+  contentInner: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40 },
   
-  // Sold Alert
-  soldAlert: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#d1fae5',
-    padding: 14,
-    borderRadius: 16,
-    marginBottom: 20,
-    gap: 10,
-  },
-  soldAlertText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#059669',
-  },
+  soldAlert: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#D1FAE5', padding: 14, borderRadius: 16, marginBottom: 20, gap: 10 },
+  soldAlertText: { fontSize: 15, fontWeight: '600', color: '#059669' },
   
-  // Cards
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1e293b',
-    marginBottom: 16,
-  },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, marginBottom: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: '#374151', marginBottom: 16 },
   
-  // Client Section
-  clientSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  clientAvatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  clientAvatarText: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#fff',
-  },
-  clientDetails: {
-    flex: 1,
-  },
-  clientName: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1e293b',
-    marginBottom: 4,
-  },
-  productName: {
-    fontSize: 14,
-    color: '#64748b',
-  },
+  clientSection: { flexDirection: 'row', alignItems: 'center' },
+  avatarImage: { width: 56, height: 56, borderRadius: 16, marginRight: 16 },
+  avatarGradient: { width: 56, height: 56, borderRadius: 16, justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+  clientAvatarText: { fontSize: 24, fontWeight: '700', color: '#FFFFFF' },
+  clientDetails: { flex: 1 },
+  clientName: { fontSize: 18, fontWeight: '700', color: '#374151', marginBottom: 4 },
+  productName: { fontSize: 14, color: '#6B7280' },
   
-  // Financial Summary
-  financialSummary: {
-    marginBottom: 20,
-  },
-  financialItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  financialLabel: {
-    fontSize: 15,
-    color: '#64748b',
-  },
-  financialValue: {
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  financialDivider: {
-    height: 1,
-    backgroundColor: '#e2e8f0',
-  },
+  financialSummary: { marginBottom: 20 },
+  financialItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12 },
+  financialLabel: { fontSize: 15, color: '#6B7280' },
+  financialValue: { fontSize: 18, fontWeight: '700', color: '#374151' },
+  financialDivider: { height: 1, backgroundColor: '#E5E7EB' },
   
-  // Progress
-  progressSection: {
-    marginTop: 8,
-  },
-  progressHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  progressLabel: {
-    fontSize: 13,
-    color: '#64748b',
-  },
-  progressPercent: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#4f46e5',
-  },
-  progressBar: {
-    height: 10,
-    backgroundColor: '#e2e8f0',
-    borderRadius: 10,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: '#10b981',
-    borderRadius: 10,
-  },
+  progressSection: { marginTop: 8 },
+  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
+  progressLabel: { fontSize: 13, color: '#6B7280' },
+  progressPercent: { fontSize: 14, fontWeight: '700', color: '#F59E0B' },
+  progressBar: { height: 10, backgroundColor: '#E5E7EB', borderRadius: 10, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: 10 },
   
-  // Presets
-  presetsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-    gap: 8,
-  },
-  presetButton: {
-    flex: 1,
-    backgroundColor: '#f1f5f9',
-    borderRadius: 12,
-    padding: 12,
-    alignItems: 'center',
-  },
-  presetButtonActive: {
-    backgroundColor: '#4f46e5',
-  },
-  presetLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#64748b',
-    marginBottom: 4,
-  },
-  presetLabelActive: {
-    color: '#fff',
-  },
-  presetValue: {
-    fontSize: 12,
-    color: '#94a3b8',
-  },
-  presetValueActive: {
-    color: '#e0e7ff',
-  },
+  presetsContainer: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20, gap: 8 },
+  presetButton: { flex: 1, backgroundColor: '#F3F4F6', borderRadius: 12, padding: 12, alignItems: 'center' },
+  presetButtonActive: { backgroundColor: '#F59E0B' },
+  presetLabel: { fontSize: 14, fontWeight: '600', color: '#6B7280', marginBottom: 4 },
+  presetLabelActive: { color: '#FFFFFF' },
+  presetValue: { fontSize: 12, color: '#9CA3AF' },
+  presetValueActive: { color: '#FFFFFF' },
   
-  // Input
-  inputSection: {
-    marginTop: 8,
-  },
-  inputLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#475569',
-    marginBottom: 8,
-    marginLeft: 4,
-  },
+  inputSection: { marginTop: 8 },
+  inputLabel: { fontSize: 14, fontWeight: '600', color: '#374151', marginBottom: 8, marginLeft: 4 },
   inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#f8fafc',
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#e2e8f0',
-    paddingHorizontal: 16,
-    height: 60,
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3F4F6',
+    borderRadius: 12, borderWidth: 1.5, borderColor: '#E5E7EB', paddingHorizontal: 16, height: 60,
   },
-  inputValid: {
-    borderColor: '#10b981',
-    backgroundColor: '#f0fdf4',
-  },
-  inputInvalid: {
-    borderColor: '#ef4444',
-    backgroundColor: '#fef2f2',
-  },
-  inputIcon: {
-    marginRight: 12,
-  },
-  input: {
-    flex: 1,
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#1e293b',
-    height: '100%',
-  },
-  currencyLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#64748b',
-    marginLeft: 8,
-  },
+  inputValid: { borderColor: '#10B981', backgroundColor: '#F0FDF4' },
+  inputInvalid: { borderColor: '#EF4444', backgroundColor: '#FEF2F2' },
+  inputIcon: { marginRight: 12 },
+  input: { flex: 1, fontSize: 20, fontWeight: '600', color: '#374151', height: '100%' },
+  currencyLabel: { fontSize: 16, fontWeight: '600', color: '#6B7280', marginLeft: 8 },
   
-  // Actions
-  actionsContainer: {
-    gap: 12,
-  },
-  payButton: {
-    borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: '#10b981',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  payButtonDisabled: {
-    shadowOpacity: 0.1,
-  },
-  payButtonGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 18,
-    gap: 10,
-  },
-  payButtonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  cancelButton: {
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  cancelButtonText: {
-    color: '#64748b',
-    fontSize: 15,
-    fontWeight: '600',
-  },
+  actionsContainer: { gap: 12 },
+  payButton: { borderRadius: 16, overflow: 'hidden', shadowColor: '#F59E0B', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.35, shadowRadius: 12, elevation: 8 },
+  payButtonDisabled: { shadowOpacity: 0.1 },
+  payButtonGradient: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 18, gap: 10 },
+  payButtonText: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
+  cancelButton: { alignItems: 'center', paddingVertical: 12 },
+  cancelButtonText: { color: '#6B7280', fontSize: 15, fontWeight: '600' },
 });

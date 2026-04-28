@@ -30,53 +30,34 @@ export default function RegisterScreen({ navigation }: any) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
-  // Validations en temps réel
   const [usernameValid, setUsernameValid] = useState(false);
   const [emailValid, setEmailValid] = useState(false);
   const [passwordValid, setPasswordValid] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
   const [passwordsMatch, setPasswordsMatch] = useState(false);
   
-  // Animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
   const scaleAnim = useRef(new Animated.Value(0.95)).current;
   const strengthAnim = useRef(new Animated.Value(0)).current;
 
-  // Animation d'entrée
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 800,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 600,
-        useNativeDriver: true,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        friction: 8,
-        tension: 40,
-        useNativeDriver: true,
-      }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 600, useNativeDriver: true }),
+      Animated.spring(scaleAnim, { toValue: 1, friction: 8, tension: 40, useNativeDriver: true }),
     ]).start();
   }, []);
 
-  // Validation email en temps réel
   useEffect(() => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     setEmailValid(emailRegex.test(email));
   }, [email]);
 
-  // Validation nom d'utilisateur
   useEffect(() => {
     setUsernameValid(username.length >= 3);
   }, [username]);
 
-  // Validation et force du mot de passe
   useEffect(() => {
     const hasMinLength = password.length >= 8;
     const hasUpperCase = /[A-Z]/.test(password);
@@ -85,17 +66,12 @@ export default function RegisterScreen({ navigation }: any) {
     const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
     
     const strength = [
-      hasMinLength,
-      hasUpperCase,
-      hasLowerCase,
-      hasNumber,
-      hasSpecialChar
+      hasMinLength, hasUpperCase, hasLowerCase, hasNumber, hasSpecialChar
     ].filter(Boolean).length;
     
     setPasswordStrength(strength);
     setPasswordValid(hasMinLength);
     
-    // Animation de la barre de force
     Animated.timing(strengthAnim, {
       toValue: strength,
       duration: 300,
@@ -103,15 +79,14 @@ export default function RegisterScreen({ navigation }: any) {
     }).start();
   }, [password]);
 
-  // Vérification correspondance des mots de passe
   useEffect(() => {
     setPasswordsMatch(password === confirmPassword && password.length > 0);
   }, [password, confirmPassword]);
 
   const getStrengthColor = () => {
-    if (passwordStrength <= 2) return '#ef4444';
-    if (passwordStrength <= 3) return '#f59e0b';
-    if (passwordStrength <= 4) return '#10b981';
+    if (passwordStrength <= 2) return '#EF4444';
+    if (passwordStrength <= 3) return '#F59E0B';
+    if (passwordStrength <= 4) return '#10B981';
     return '#059669';
   };
 
@@ -124,34 +99,20 @@ export default function RegisterScreen({ navigation }: any) {
 
   const handleRegister = async () => {
     if (loading) return;
-
-    if (!username || !email || !password || !confirmPassword) {
+    if (!username || !email || !password || !confirmPassword)
       return Alert.alert("Erreur", "Tous les champs sont obligatoires");
-    }
-
-    if (!usernameValid) {
+    if (!usernameValid)
       return Alert.alert("Erreur", "Le nom d'utilisateur doit contenir au moins 3 caractères");
-    }
-
-    if (!emailValid) {
+    if (!emailValid)
       return Alert.alert("Erreur", "Veuillez entrer une adresse email valide");
-    }
-
-    if (!passwordValid) {
-      return Alert.alert(
-        "Erreur",
-        "Le mot de passe doit contenir au moins 8 caractères"
-      );
-    }
-
-    if (!passwordsMatch) {
+    if (!passwordValid)
+      return Alert.alert("Erreur", "Le mot de passe doit contenir au moins 8 caractères");
+    if (!passwordsMatch)
       return Alert.alert("Erreur", "Les mots de passe ne correspondent pas");
-    }
 
     try {
       setLoading(true);
       const { role } = await register(username, email, password);
-      
       Alert.alert(
         "Inscription réussie",
         `Votre compte ${role === 'SUPER_ADMIN' ? 'Super Administrateur' : 'Administrateur'} a été créé avec succès.`,
@@ -173,11 +134,11 @@ export default function RegisterScreen({ navigation }: any) {
     >
       <StatusBar barStyle="light-content" />
       
-      {/* Fond avec dégradé */}
+      {/* Fond : dégradé principal (135deg approximé) */}
       <LinearGradient
-        colors={['#4f46e5', '#7c3aed', '#4338ca', '#1e1b4b']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+        colors={['#1E3A5F', '#3B82F6']}
+        start={{ x: 0, y: 1 }}
+        end={{ x: 1, y: 0 }}
         style={styles.background}
       />
 
@@ -212,11 +173,12 @@ export default function RegisterScreen({ navigation }: any) {
             </TouchableOpacity>
             
             <View style={styles.logoContainer}>
+              {/* Dégradé accent (orange) pour le logo */}
               <LinearGradient
-                colors={['#fff', '#e0e7ff']}
+                colors={['#F59E0B', '#F97316']}
                 style={styles.logoGradient}
               >
-                <Ionicons name="person-add" size={40} color="#4f46e5" />
+                <Ionicons name="person-add" size={40} color="#FFFFFF" />
               </LinearGradient>
             </View>
             
@@ -238,12 +200,12 @@ export default function RegisterScreen({ navigation }: any) {
                 <Ionicons 
                   name="person-outline" 
                   size={20} 
-                  color={username ? (usernameValid ? '#10b981' : '#ef4444') : '#64748b'} 
+                  color={username ? (usernameValid ? '#10B981' : '#EF4444') : '#64748B'} 
                   style={styles.inputIcon} 
                 />
                 <TextInput
                   placeholder="Rolph"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor="#94A3B8"
                   style={styles.input}
                   onChangeText={setUsername}
                   autoCapitalize="none"
@@ -254,7 +216,7 @@ export default function RegisterScreen({ navigation }: any) {
                   <Ionicons 
                     name={usernameValid ? "checkmark-circle" : "alert-circle"} 
                     size={20} 
-                    color={usernameValid ? '#10b981' : '#ef4444'} 
+                    color={usernameValid ? '#10B981' : '#EF4444'} 
                   />
                 )}
               </View>
@@ -273,12 +235,12 @@ export default function RegisterScreen({ navigation }: any) {
                 <Ionicons 
                   name="mail-outline" 
                   size={20} 
-                  color={email ? (emailValid ? '#10b981' : '#ef4444') : '#64748b'} 
+                  color={email ? (emailValid ? '#10B981' : '#EF4444') : '#64748B'} 
                   style={styles.inputIcon} 
                 />
                 <TextInput
                   placeholder="celiusrolphmail.com"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor="#94A3B8"
                   style={styles.input}
                   onChangeText={setEmail}
                   autoCapitalize="none"
@@ -290,7 +252,7 @@ export default function RegisterScreen({ navigation }: any) {
                   <Ionicons 
                     name={emailValid ? "checkmark-circle" : "alert-circle"} 
                     size={20} 
-                    color={emailValid ? '#10b981' : '#ef4444'} 
+                    color={emailValid ? '#10B981' : '#EF4444'} 
                   />
                 )}
               </View>
@@ -309,12 +271,12 @@ export default function RegisterScreen({ navigation }: any) {
                 <Ionicons 
                   name="lock-closed-outline" 
                   size={20} 
-                  color={password ? (passwordValid ? '#10b981' : '#ef4444') : '#64748b'} 
+                  color={password ? (passwordValid ? '#10B981' : '#EF4444') : '#64748B'} 
                   style={styles.inputIcon} 
                 />
                 <TextInput
                   placeholder="Minimum 8 caractères"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor="#94A3B8"
                   style={[styles.input, { paddingRight: 50 }]}
                   secureTextEntry={!showPassword}
                   onChangeText={setPassword}
@@ -328,12 +290,11 @@ export default function RegisterScreen({ navigation }: any) {
                   <Ionicons 
                     name={showPassword ? "eye-off-outline" : "eye-outline"} 
                     size={20} 
-                    color="#64748b" 
+                    color="#64748B" 
                   />
                 </TouchableOpacity>
               </View>
               
-              {/* Indicateur de force du mot de passe */}
               {password.length > 0 && (
                 <View style={styles.strengthContainer}>
                   <View style={styles.strengthHeader}>
@@ -357,26 +318,11 @@ export default function RegisterScreen({ navigation }: any) {
                     />
                   </View>
                   <View style={styles.passwordRequirements}>
-                    <RequirementItem 
-                      valid={password.length >= 8} 
-                      text="8+ caractères" 
-                    />
-                    <RequirementItem 
-                      valid={/[A-Z]/.test(password)} 
-                      text="Majuscule" 
-                    />
-                    <RequirementItem 
-                      valid={/[a-z]/.test(password)} 
-                      text="Minuscule" 
-                    />
-                    <RequirementItem 
-                      valid={/[0-9]/.test(password)} 
-                      text="Chiffre" 
-                    />
-                    <RequirementItem 
-                      valid={/[!@#$%^&*(),.?":{}|<>]/.test(password)} 
-                      text="Caractère spécial" 
-                    />
+                    <RequirementItem valid={password.length >= 8} text="8+ caractères" />
+                    <RequirementItem valid={/[A-Z]/.test(password)} text="Majuscule" />
+                    <RequirementItem valid={/[a-z]/.test(password)} text="Minuscule" />
+                    <RequirementItem valid={/[0-9]/.test(password)} text="Chiffre" />
+                    <RequirementItem valid={/[!@#$%^&*(),.?":{}|<>]/.test(password)} text="Caractère spécial" />
                   </View>
                 </View>
               )}
@@ -392,12 +338,12 @@ export default function RegisterScreen({ navigation }: any) {
                 <Ionicons 
                   name="shield-checkmark-outline" 
                   size={20} 
-                  color={confirmPassword ? (passwordsMatch ? '#10b981' : '#ef4444') : '#64748b'} 
+                  color={confirmPassword ? (passwordsMatch ? '#10B981' : '#EF4444') : '#64748B'} 
                   style={styles.inputIcon} 
                 />
                 <TextInput
                   placeholder="Confirmez votre mot de passe"
-                  placeholderTextColor="#94a3b8"
+                  placeholderTextColor="#94A3B8"
                   style={[styles.input, { paddingRight: 50 }]}
                   secureTextEntry={!showConfirmPassword}
                   onChangeText={setConfirmPassword}
@@ -411,7 +357,7 @@ export default function RegisterScreen({ navigation }: any) {
                   <Ionicons 
                     name={showConfirmPassword ? "eye-off-outline" : "eye-outline"} 
                     size={20} 
-                    color="#64748b" 
+                    color="#64748B" 
                   />
                 </TouchableOpacity>
               </View>
@@ -420,7 +366,7 @@ export default function RegisterScreen({ navigation }: any) {
               )}
             </View>
 
-            {/* Bouton d'inscription */}
+            {/* Bouton d'inscription avec dégradé accent (orange) */}
             <TouchableOpacity
               style={[
                 styles.registerButton,
@@ -431,7 +377,7 @@ export default function RegisterScreen({ navigation }: any) {
               activeOpacity={0.8}
             >
               <LinearGradient
-                colors={(!isFormValid || loading) ? ['#94a3b8', '#64748b'] : ['#4f46e5', '#7c3aed']}
+                colors={(!isFormValid || loading) ? ['#94A3B8', '#64748B'] : ['#F59E0B', '#F97316']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.registerButtonGradient}
@@ -468,13 +414,13 @@ export default function RegisterScreen({ navigation }: any) {
   );
 }
 
-// Composant pour les exigences du mot de passe
+// Composant pour les exigences du mot de passe (inchangé)
 const RequirementItem = ({ valid, text }: { valid: boolean; text: string }) => (
   <View style={styles.requirementItem}>
     <Ionicons 
       name={valid ? "checkmark-circle" : "ellipse-outline"} 
       size={14} 
-      color={valid ? '#10b981' : '#cbd5e1'} 
+      color={valid ? '#10B981' : '#CBD5E1'} 
     />
     <Text style={[styles.requirementText, valid && styles.requirementValid]}>
       {text}
@@ -500,7 +446,7 @@ const styles = StyleSheet.create({
     width: 300,
     height: 300,
     borderRadius: 150,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)', // légèrement plus visible
   },
   decorativeCircle2: {
     position: 'absolute',
@@ -509,7 +455,7 @@ const styles = StyleSheet.create({
     width: 250,
     height: 250,
     borderRadius: 125,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
   },
   decorativeCircle3: {
     position: 'absolute',
@@ -518,7 +464,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
   },
   scrollContent: {
     flexGrow: 1,
@@ -541,7 +487,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -551,40 +497,40 @@ const styles = StyleSheet.create({
   logoGradient: {
     width: 80,
     height: 80,
-    borderRadius: 24,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#4f46e5',
+    shadowColor: '#F59E0B', // ombre orange
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.35,
     shadowRadius: 20,
     elevation: 10,
   },
   title: {
     fontSize: 32,
     fontWeight: '800',
-    color: '#fff',
+    color: '#FFFFFF',
     letterSpacing: -0.5,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 15,
-    color: '#e0e7ff',
+    color: '#E0E7FF',
     textAlign: 'center',
     lineHeight: 22,
     paddingHorizontal: 20,
   },
   formContainer: {
-    borderRadius: 32,
+    borderRadius: 16, // charte : 16px
     padding: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backgroundColor: '#FFFFFF', // surface blanche
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.15,
-    shadowRadius: 40,
-    elevation: 20,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.08,
+    shadowRadius: 24,
+    elevation: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
+    borderColor: 'rgba(0,0,0,0.04)',
   },
   inputGroup: {
     marginBottom: 20,
@@ -592,27 +538,27 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#475569',
+    color: '#374151', // texte principal
     marginBottom: 8,
     marginLeft: 4,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f8fafc',
-    borderRadius: 16,
+    backgroundColor: '#F3F4F6', // gris clair
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#e2e8f0',
+    borderColor: '#E5E7EB',
     paddingHorizontal: 16,
     height: 56,
   },
   inputValid: {
-    borderColor: '#10b981',
-    backgroundColor: '#f0fdf4',
+    borderColor: '#10B981',
+    backgroundColor: '#F0FDF4',
   },
   inputInvalid: {
-    borderColor: '#ef4444',
-    backgroundColor: '#fef2f2',
+    borderColor: '#EF4444',
+    backgroundColor: '#FEF2F2',
   },
   inputIcon: {
     marginRight: 12,
@@ -620,14 +566,14 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#1e293b',
+    color: '#374151', // texte sombre
     height: '100%',
   },
   eyeButton: {
     padding: 8,
   },
   errorText: {
-    color: '#ef4444',
+    color: '#EF4444',
     fontSize: 12,
     marginTop: 4,
     marginLeft: 4,
@@ -643,7 +589,7 @@ const styles = StyleSheet.create({
   },
   strengthLabel: {
     fontSize: 12,
-    color: '#64748b',
+    color: '#6B7280',
   },
   strengthValue: {
     fontSize: 12,
@@ -651,7 +597,7 @@ const styles = StyleSheet.create({
   },
   strengthBar: {
     height: 6,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: '#E5E7EB',
     borderRadius: 10,
     overflow: 'hidden',
   },
@@ -673,17 +619,17 @@ const styles = StyleSheet.create({
   },
   requirementText: {
     fontSize: 11,
-    color: '#94a3b8',
+    color: '#94A3B8',
   },
   requirementValid: {
-    color: '#10b981',
+    color: '#10B981',
   },
   registerButton: {
     borderRadius: 16,
     overflow: 'hidden',
-    shadowColor: '#4f46e5',
+    shadowColor: '#F59E0B', // orange
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.35,
     shadowRadius: 16,
     elevation: 8,
     marginTop: 8,
@@ -699,7 +645,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   registerButtonText: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontSize: 18,
     fontWeight: '700',
   },
@@ -711,11 +657,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   loginText: {
-    color: '#64748b',
+    color: '#6B7280',
     fontSize: 15,
   },
   loginLink: {
-    color: '#4f46e5',
+    color: '#F59E0B', // orange
     fontSize: 15,
     fontWeight: '700',
   },

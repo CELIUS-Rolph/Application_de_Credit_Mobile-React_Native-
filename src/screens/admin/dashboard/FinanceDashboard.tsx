@@ -22,9 +22,9 @@ export default function FinanceDashboard() {
         📊 Dashboard Financier
       </Text>
 
-      <Text>Total encaissé: {data.totalPaid} GdesS</Text>
-      <Text>Total crédits: {data.totalCredits} GdesS</Text>
-      <Text>Restant: {data.remaining} GdesS</Text>
+      <Text>Total encaissé: {data.totalPaid} GdessS</Text>
+      <Text>Total crédits: {data.totalCredits} GdessS</Text>
+      <Text>Restant: {data.remaining} GdessS</Text>
     </View>
   );
 }
