@@ -157,7 +157,7 @@ export default function LoginScreen({ navigation }: any) {
       >
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            {/* Icône de connexion remplacée */}
+            
             <LinearGradient
               colors={['#F59E0B', '#F97316']}
               style={styles.logoGradient}
