@@ -295,7 +295,7 @@ export default function DashboardAdmin({ navigation }: any) {
       {/* Barre de navigation inférieure */}
       <View style={styles.bottomNav}>
         {userProfile.role === "SUPER_ADMIN" && (
-          <NavItem icon="people-outline" label="Users" onPress={() => navigation.navigate("Users")} />
+          <NavItem icon="people-outline" label="Utilisateurs" onPress={() => navigation.navigate("Users")} />
         )}
         <NavItem icon="person-outline" label="Clients" onPress={() => navigation.navigate("Clients")} />
         <NavItem icon="card-outline" label="Crédits" onPress={() => navigation.navigate("Credits")} isPrimary />
