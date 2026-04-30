@@ -34,7 +34,6 @@ export default function LoginScreen({ navigation }: any) {
   const [systemReady, setSystemReady] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   
-  // Animations inchangées
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(50)).current;
   const scaleAnim = useRef(new Animated.Value(0.95)).current;
@@ -110,12 +109,11 @@ export default function LoginScreen({ navigation }: any) {
     }
   };
 
-  // Loader initial
   if (checkingSystem) {
     return (
       <View style={styles.loaderContainer}>
         <LinearGradient
-          colors={['#1E3A5F', '#3B82F6']} // Dégradé principal
+          colors={['#1E3A5F', '#3B82F6']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.loaderGradient}
@@ -134,15 +132,13 @@ export default function LoginScreen({ navigation }: any) {
     >
       <StatusBar barStyle="light-content" />
       
-      {/* Fond avec le dégradé principal */}
       <LinearGradient
-        colors={['#1E3A5F', '#3B82F6']} // Bleu foncé construction → Bleu clair info
+        colors={['#1E3A5F', '#3B82F6']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.background}
       />
 
-      {/* Formes décoratives adaptées */}
       <View style={styles.decorativeCircle1} />
       <View style={styles.decorativeCircle2} />
       <View style={styles.decorativeCircle3} />
@@ -159,15 +155,14 @@ export default function LoginScreen({ navigation }: any) {
           }
         ]}
       >
-        {/* Logo et Titre */}
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            {/* Dégradé accent (orange) pour le logo */}
+            {/* Icône de connexion remplacée */}
             <LinearGradient
               colors={['#F59E0B', '#F97316']}
               style={styles.logoGradient}
             >
-              <Ionicons name="shield-checkmark" size={40} color="#FFFFFF" />
+              <Ionicons name="log-in-outline" size={40} color="#FFFFFF" />
             </LinearGradient>
           </View>
           <Text style={styles.appName}>ROLPH APP DE CREDIT</Text>
@@ -177,7 +172,6 @@ export default function LoginScreen({ navigation }: any) {
           </Text>
         </View>
 
-        {/* Formulaire */}
         <BlurView intensity={20} tint="light" style={styles.formContainer}>
           <View style={styles.inputGroup}>
             <View style={styles.inputWrapper}>
@@ -218,7 +212,6 @@ export default function LoginScreen({ navigation }: any) {
             </View>
           </View>
 
-          {/* Bouton de connexion avec dégradé accent (orange) */}
           <TouchableOpacity
             style={[styles.loginButton, loading && styles.loginButtonDisabled]}
             onPress={handleLogin}
@@ -242,7 +235,6 @@ export default function LoginScreen({ navigation }: any) {
             </LinearGradient>
           </TouchableOpacity>
 
-          {/* Lien d'inscription (inchangé logique, couleurs adaptées) */}
           {!systemReady && (
             <View style={styles.registerContainer}>
               <View style={styles.divider}>
@@ -265,7 +257,6 @@ export default function LoginScreen({ navigation }: any) {
         </BlurView>
       </Animated.View>
 
-      {/* Footer */}
       <View style={styles.footer}>
         <Text style={styles.footerText}>© 2026 ROLPH APP DE CREDIT • v1.0.0</Text>
       </View>
@@ -326,7 +317,7 @@ const styles = StyleSheet.create({
   logoGradient: {
     width: 80,
     height: 80,
-    borderRadius: 20, // Légèrement plus doux (16px demandé, mais on garde 20 pour le logo)
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#F59E0B',
@@ -356,9 +347,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   formContainer: {
-    borderRadius: 16, // Conformément à la charte
+    borderRadius: 16,
     padding: 24,
-    backgroundColor: '#FFFFFF', // Surface blanche
+    backgroundColor: '#FFFFFF',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.08,
@@ -373,7 +364,7 @@ const styles = StyleSheet.create({
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6', // Gris clair de l'arrière-plan
+    backgroundColor: '#F3F4F6',
     borderRadius: 12,
     marginBottom: 16,
     borderWidth: 1,
@@ -387,7 +378,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#374151', // Texte principal gris foncé
+    color: '#374151',
     height: '100%',
   },
   eyeButton: {
@@ -449,7 +440,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   registerButtonText: {
-    color: '#1E3A5F', // Bleu foncé pour le lien
+    color: '#1E3A5F',
     fontSize: 15,
     fontWeight: '600',
   },
@@ -465,7 +456,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   
-  // Loader
   loaderContainer: {
     flex: 1,
   },
